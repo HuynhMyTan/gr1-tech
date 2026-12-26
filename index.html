@@ -494,7 +494,11 @@
   .product-card, .product-card-img, .nav-indicator { will-change: auto; }
   .reveal { opacity: 1; transform: none; transition: none; }
   .modal-backdrop:not(.open) { visibility: hidden; transition: opacity .25s, visibility 0s .25s; }
-  html.is-scrolling *, html.is-scrolling *::before, html.is-scrolling *::after { animation-play-state: paused !important; }
+</style>
+<style>
+  .cmp-mobile { width: 100%; margin: 4px 0; padding: 6px; border-radius: 10px; border: 1px solid var(--border-subtle); font-size: 11px; font-weight: 700; }
+  .cmp-mobile[aria-pressed="true"] { border-color: #d70018; color: #d70018; }
+  @media (min-width: 640px) { .cmp-mobile { display: none; } }
 </style>
 <link rel="preconnect" href="https://i.ytimg.com">
 <noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
@@ -4307,6 +4311,7 @@
       let rafId = null;
 
       window.addEventListener("resize", () => {
+        if (w === canvas.offsetWidth && Math.abs(h - canvas.offsetHeight) < 120) return;
         w = canvas.width = canvas.offsetWidth;
         h = canvas.height = canvas.offsetHeight;
       }, { passive: true });
@@ -4338,7 +4343,6 @@
 
       function animate() {
         if (!isHeroVisible) { rafId = null; return; }
-        if (document.documentElement.classList.contains("is-scrolling")) { rafId = requestAnimationFrame(animate); return; }
         if (document.documentElement.classList.contains("modal-lock")) { rafId = requestAnimationFrame(animate); return; }
         ctx.clearRect(0, 0, w, h);
         petals.forEach((p) => {
@@ -4607,6 +4611,7 @@
                 ${isCompared ? "✓ So sánh" : "+ So sánh"}
               </button>
             </div>
+            <button type="button" onclick="toggleCompare('${p.id}')" aria-pressed="${isCompared}" class="cmp-mobile">${isCompared ? "✓ Đã chọn so sánh" : "+ So sánh"}</button>
 
             <!-- Trên Mobile: 1 hàng nút gọn đẹp (Chi tiết + Giỏ), trên PC đầy đủ 3 nút -->
             <div class="grid grid-cols-2 gap-1.5 sm:gap-2">
