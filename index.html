@@ -3082,6 +3082,12 @@
       },
       countdownTarget: "2027-01-01T00:00:00+07:00",
       flashSaleDurationSeconds: 2 * 3600 + 45 * 60 + 19, // 2 giờ 45 phút 19 giây
+      // Đơn COD chuyển sang "Đang vận chuyển" sau số phút này (khi đó KHÔNG hủy được)
+      shipAfterMinutes: 30,
+      depositAmount: 500000,   // Tiền cọc cho đơn nhận hàng mới trả (0 = không cần cọc)
+      maxPendingOrders: 2,     // Số đơn "đang chờ" tối đa cho mỗi số điện thoại / trình duyệt
+      // Shop cập nhật trạng thái ở đây rồi tải file lên lại, VD: { "GR1-123456": "Đang vận chuyển" }
+      orderStatusByCode: {},
       defaultShippingFee: 30000,
       freeShippingThreshold: 15000000
     };
@@ -4171,8 +4177,9 @@
         ? orders.map((o) => `
             <div class="surface-soft rounded-xl p-3 flex items-center justify-between gap-2 text-xs">
               <div>
-                <div class="font-extrabold text-main">${o.code} • <span class="text-emerald-600">${o.status}</span></div>
+                <div class="font-extrabold text-main">${o.code} • <span class="text-emerald-600">${orderStatus(o)}</span></div>
                 <div class="text-mute">${o.date} — ${o.summary}</div>
+                ${canCancel(o) ? `<button type="button" class="cancel-btn" data-cancel="${o.code}">Hủy đơn</button>` : ""}
               </div>
               <div class="font-black text-[#d70018] shrink-0">${formatVND(o.total)}</div>
             </div>
@@ -5528,6 +5535,12 @@
       const address = document.getElementById("ck-address").value.trim();
       if (!name || !phone || !address) return showToast("Vui lòng điền đầy đủ thông tin nhận hàng!", "error");
 
+      if (!/^(0|\+84)\d{9}$/.test(phone.replace(/[\s.-]/g, ""))) return showToast("Số điện thoại chưa đúng, bạn kiểm tra lại nhé.", "error");
+      let oldOrders = [];
+      try { oldOrders = JSON.parse(localStorage.getItem("gr1_orders_2027") || "[]"); } catch (err) {}
+      if (oldOrders.filter((o) => orderStatus(o).startsWith("Chờ")).length >= SHOP_CONFIG.maxPendingOrders)
+        return showToast("Bạn đang có đơn chờ xác nhận. Hãy gửi bill hoặc hủy bớt đơn trong mục Tra đơn.", "error");
+
       const { finalTotal } = calculateTotals();
       const payMethod = document.querySelector('input[name="payMethod"]:checked').value;
       const orderCode = "GR1-" + Math.floor(100000 + Math.random() * 900000);
@@ -5535,9 +5548,10 @@
       // Lưu đơn để mục "Tra cứu đơn hàng" tìm được (kể cả khi chưa đăng nhập)
       try {
         const all = JSON.parse(localStorage.getItem("gr1_orders_2027") || "[]");
-        all.unshift({ code: orderCode, phone: phone, date: new Date().toLocaleDateString("vi-VN"),
+        const due = payMethod === "vietqr" ? finalTotal : Math.min(SHOP_CONFIG.depositAmount, finalTotal);
+        all.unshift({ due, createdAt: Date.now(), code: orderCode, phone: phone, date: new Date().toLocaleDateString("vi-VN"),
           summary: state.cart.map((i) => `${i.qty}x ${i.name}`).join(", "), total: finalTotal,
-          status: payMethod === "vietqr" ? "Chờ xác nhận CK" : "Đang chuẩn bị giao" });
+          status: payMethod === "vietqr" ? "Chờ xác nhận CK" : SHOP_CONFIG.depositAmount > 0 ? "Chờ đặt cọc" : "Đang chuẩn bị giao" });
         localStorage.setItem("gr1_orders_2027", JSON.stringify(all.slice(0, 50)));
       } catch (err) {}
 
@@ -5545,11 +5559,12 @@
       if (state.currentUser) {
         if (!state.currentUser.orders) state.currentUser.orders = [];
         state.currentUser.orders.unshift({
+          createdAt: Date.now(),
           code: orderCode,
           date: new Date().toLocaleDateString("vi-VN"),
           summary: state.cart.map((i) => `${i.qty}x ${i.name}`).join(", "),
           total: finalTotal,
-          status: payMethod === "vietqr" ? "Chờ xác nhận CK" : "Đang chuẩn bị giao"
+          status: payMethod === "vietqr" ? "Chờ xác nhận CK" : SHOP_CONFIG.depositAmount > 0 ? "Chờ đặt cọc" : "Đang chuẩn bị giao"
         });
         const idx = state.usersDb.findIndex((u) => u.id === state.currentUser.id);
         if (idx >= 0) state.usersDb[idx] = state.currentUser;
@@ -5564,6 +5579,7 @@
       document.getElementById("vietqr-box").classList.add("hidden");
       document.getElementById("applied-voucher-info").classList.add("hidden");
       closeCheckoutModal();
+      openPayDialog(orderCode);
 
       showToast(
         `🎉 Đặt hàng thành công mã <strong>${orderCode}</strong> (${formatVND(finalTotal)})! GR1 Bồng Sơn sẽ liên hệ ${phone} ngay.`
@@ -5731,7 +5747,10 @@
         if (!found.length) return box.append(el("p", "Không tìm thấy đơn hàng. Bạn kiểm tra lại hoặc nhắn admin qua Zalo."));
         found.forEach((o) => {
           const card = el("div", "", "order-card");
-          card.append(el("strong", o.code + " • " + o.date), el("div", o.summary), el("div", "Tổng: " + formatVND(o.total)), el("span", o.status, "order-status"));
+          card.append(el("strong", o.code + " • " + o.date), el("div", o.summary), el("div", "Tổng: " + formatVND(o.total)), el("span", orderStatus(o), "order-status"));
+          if (o.cancelReason) card.append(el("div", "Lý do hủy: " + o.cancelReason));
+          if (o.due > 0 && orderStatus(o).startsWith("Chờ")) { const pay = el("button", "Thanh toán / gửi bill", "cancel-btn"); pay.type = "button"; pay.dataset.pay = o.code; card.append(pay); }
+          if (canCancel(o)) { const b = el("button", "Hủy đơn", "cancel-btn"); b.type = "button"; b.dataset.cancel = o.code; card.append(b); }
           box.append(card);
         });
       }
@@ -5769,6 +5788,143 @@
       });
       new MutationObserver(installment).observe($("modal-price"), { childList: true, characterData: true, subtree: true });
     })();
+  </script>
+
+  <!-- HỦY ĐƠN HÀNG: chọn lý do rồi mới hủy được. Đơn đang vận chuyển không hủy được -->
+  <dialog id="cancel-dialog" aria-labelledby="cancel-title">
+    <h3 id="cancel-title">Hủy đơn <span id="cancel-code"></span></h3>
+    <p>Bạn vui lòng chọn lý do hủy:</p>
+    <div id="cancel-reasons"></div>
+    <input id="cancel-other" type="text" maxlength="200" placeholder="Nhập lý do của bạn" hidden>
+    <div class="cancel-actions">
+      <button type="button" id="cancel-close">Giữ đơn</button>
+      <button type="button" id="cancel-confirm" disabled>Hủy đơn</button>
+    </div>
+  </dialog>
+  <style>
+    #cancel-dialog { width: min(420px, calc(100% - 24px)); padding: 20px; border-radius: 20px; border: 1px solid var(--border-subtle); background: var(--bg-primary); color: inherit; font-size: 14px; }
+    #cancel-dialog::backdrop { background: rgba(0,0,0,.6); }
+    #cancel-title { font-weight: 800; font-size: 18px; margin-bottom: 4px; }
+    #cancel-reasons label { display: flex; gap: 8px; padding: 8px 0; cursor: pointer; }
+    #cancel-other { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #94a3b8; background: transparent; }
+    .cancel-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+    .cancel-actions button, .cancel-btn { padding: 7px 14px; border-radius: 99px; border: 1px solid #d70018; font-size: 12px; font-weight: 700; color: #d70018; }
+    #cancel-confirm { background: #d70018; color: #fff; }
+    #cancel-confirm:disabled { opacity: .4; cursor: not-allowed; }
+    .cancel-btn { margin-top: 6px; }
+  </style>
+  <script>
+    // Muốn đổi lý do hủy: sửa danh sách này
+    const CANCEL_REASONS = ["Tôi muốn đổi sản phẩm, màu hoặc dung lượng", "Tôi muốn đổi địa chỉ hoặc số điện thoại", "Tìm được nơi giá tốt hơn", "Đặt nhầm hoặc đặt trùng", "Không còn nhu cầu mua", "Lý do khác"];
+
+    function orderStatus(o) {
+      if (o.status === "Đã hủy") return o.status;
+      if (SHOP_CONFIG.orderStatusByCode[o.code]) return SHOP_CONFIG.orderStatusByCode[o.code];
+      const minutes = o.createdAt ? (Date.now() - o.createdAt) / 60000 : 0;
+      if (o.status === "Đang chuẩn bị giao" && minutes >= SHOP_CONFIG.shipAfterMinutes) return "Đang vận chuyển";
+      return o.status;
+    }
+    function canCancel(o) { return ["Đang chuẩn bị giao", "Chờ xác nhận CK", "Chờ đặt cọc"].includes(orderStatus(o)); }
+
+    (function () {
+      const $ = (id) => document.getElementById(id);
+      const dialog = $("cancel-dialog"), other = $("cancel-other"), ok = $("cancel-confirm");
+      let code = "";
+      const stored = () => { try { return JSON.parse(localStorage.getItem("gr1_orders_2027") || "[]"); } catch (e) { return []; } };
+      const userOrders = () => state.usersDb.concat(state.currentUser || []).flatMap((u) => u.orders || []);
+      const matches = () => stored().concat(userOrders()).filter((o) => o.code === code);
+      const reason = () => {
+        const r = dialog.querySelector("input[name=cancelReason]:checked");
+        return !r ? "" : r.value === "Lý do khác" ? other.value.trim() : r.value;
+      };
+      const check = () => {
+        const r = dialog.querySelector("input[name=cancelReason]:checked");
+        other.hidden = !r || r.value !== "Lý do khác";
+        ok.disabled = !reason();
+      };
+      $("cancel-reasons").innerHTML = CANCEL_REASONS.map((r) => `<label><input type="radio" name="cancelReason" value="${r}"> ${r}</label>`).join("");
+      dialog.addEventListener("change", check);
+      other.addEventListener("input", check);
+      dialog.addEventListener("keydown", (e) => e.stopPropagation());
+      $("cancel-close").addEventListener("click", () => dialog.close());
+
+      document.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-cancel]");
+        if (!b) return;
+        code = b.dataset.cancel;
+        $("cancel-code").textContent = code;
+        dialog.querySelectorAll("input[type=radio]").forEach((x) => (x.checked = false));
+        other.value = "";
+        check();
+        dialog.showModal();
+      });
+
+      ok.addEventListener("click", () => {
+        const why = reason();
+        if (!why) return;
+        if (!matches().every(canCancel)) {
+          dialog.close();
+          return showToast("Đơn đang vận chuyển nên không hủy được nữa.", "error");
+        }
+        const paid = matches().some((o) => o.due > 0);
+        const mark = (o) => { if (o.code === code) { o.status = "Đã hủy"; o.cancelReason = why; } };
+        const all = stored();
+        all.forEach(mark);
+        localStorage.setItem("gr1_orders_2027", JSON.stringify(all));
+        userOrders().forEach(mark);
+        saveUsers();
+        dialog.close();
+        showToast(`Đã hủy đơn ${code}.` + (paid ? " Nếu bạn đã chuyển khoản, hãy nhắn Zalo để được hoàn tiền." : ""));
+        if ($("lookup-input").value.trim()) $("lookup-btn").click();
+        if ($("account-modal").classList.contains("open")) openAccountModal();
+      });
+    })();
+  </script>
+
+  <!-- SAU KHI ĐẶT: chuyển khoản / đặt cọc rồi gửi bill qua Zalo admin -->
+  <dialog id="pay-dialog" aria-labelledby="pay-title">
+    <h3 id="pay-title"></h3>
+    <img id="pay-qr" alt="Mã VietQR">
+    <p id="pay-info"></p>
+    <p>Chuyển xong, bấm nút dưới để chép thông tin đơn, rồi <b>dán vào Zalo admin và gửi kèm ảnh bill</b>. Đơn chỉ được giao sau khi shop xác nhận đã nhận tiền.</p>
+    <div class="cancel-actions">
+      <button type="button" id="pay-close">Để sau</button>
+      <button type="button" id="pay-send">Chép đơn và mở Zalo</button>
+    </div>
+  </dialog>
+  <style>
+    #pay-dialog { width: min(420px, calc(100% - 24px)); padding: 20px; border-radius: 20px; border: 1px solid var(--border-subtle); background: var(--bg-primary); color: inherit; font-size: 14px; text-align: center; }
+    #pay-dialog::backdrop { background: rgba(0,0,0,.6); }
+    #pay-title { font-weight: 800; font-size: 17px; }
+    #pay-qr { width: 200px; margin: 10px auto; }
+    #pay-info { white-space: pre-line; margin-bottom: 10px; }
+    #pay-send { background: #d70018 !important; color: #fff !important; }
+    #vietqr-box { display: none !important; } /* QR chỉ hiện sau khi đã có mã đơn */
+  </style>
+  <script>
+    let payMessage = "";
+    function openPayDialog(code) {
+      let o;
+      try { o = JSON.parse(localStorage.getItem("gr1_orders_2027") || "[]").find((x) => x.code === code); } catch (e) {}
+      if (!o || !o.due) return;
+      const bank = SHOP_CONFIG.bank, note = code.replace("-", " ");
+      const isDeposit = o.due < o.total;
+      document.getElementById("pay-title").textContent = `${isDeposit ? "Đặt cọc" : "Thanh toán"} đơn ${code}`;
+      document.getElementById("pay-qr").src = `https://img.vietqr.io/image/${bank.bankId}-${bank.accountNo}-compact2.png?amount=${o.due}&addInfo=${encodeURIComponent(note)}&accountName=${encodeURIComponent(bank.accountName)}`;
+      document.getElementById("pay-info").textContent = `Số tiền: ${formatVND(o.due)}\n${bank.bankName}: ${bank.accountNo}\nChủ TK: ${bank.accountName}\nNội dung: ${note}`;
+      payMessage = `Em gửi bill đơn ${code}\nSĐT: ${o.phone}\nSản phẩm: ${o.summary}\nTổng đơn: ${formatVND(o.total)}\nĐã chuyển: ${formatVND(o.due)}`;
+      document.getElementById("pay-dialog").showModal();
+    }
+    document.getElementById("pay-close").addEventListener("click", () => document.getElementById("pay-dialog").close());
+    document.getElementById("pay-send").addEventListener("click", () => {
+      window.open(SHOP_CONFIG.zaloUrl, "_blank", "noopener");
+      const fail = () => prompt("Chép nội dung này rồi gửi cho admin:", payMessage);
+      navigator.clipboard ? navigator.clipboard.writeText(payMessage).then(() => showToast("Đã chép thông tin đơn, hãy dán vào Zalo."), fail) : fail();
+    });
+    document.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-pay]");
+      if (b) openPayDialog(b.dataset.pay);
+    });
   </script>
 </body>
 </html>
