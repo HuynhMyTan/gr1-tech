@@ -5931,5 +5931,69 @@
       if (b) openPayDialog(b.dataset.pay);
     });
   </script>
+
+  <!-- GỢI Ý TÌM KIẾM + ENTER CHUYỂN XUỐNG SẢN PHẨM -->
+  <script>
+    (() => {
+      const input = document.getElementById("search-input");
+      const box = document.createElement("div");
+      box.hidden = true;
+      box.style.cssText = "position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:60;max-height:60vh;overflow-y:auto;background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:16px;box-shadow:0 12px 30px rgba(0,0,0,.18)";
+      input.parentElement.appendChild(box);
+      input.setAttribute("autocomplete", "off");
+
+      function goToProducts() {
+        box.hidden = true;
+        input.blur();
+        const target = ["phones-section", "laptops-section"]
+          .map((id) => document.getElementById(id))
+          .find((s) => s.querySelector("article.product-card")) || document.getElementById("phones-section");
+        const headerHeight = document.querySelector("header").offsetHeight;
+        window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - headerHeight, behavior: "smooth" });
+      }
+
+      function suggest() {
+        const q = input.value.trim().toLowerCase();
+        box.textContent = "";
+        const list = q ? PRODUCTS.filter((p) =>
+          `${p.name} ${p.brand} ${p.quickSpecs.join(" ")} ${p.suitableFor.summary} ${p.suitableFor.tags.join(" ")}`.toLowerCase().includes(q)
+        ) : [];
+        // Ưu tiên sản phẩm có tên khớp
+        list.sort((a, b) => b.name.toLowerCase().includes(q) - a.name.toLowerCase().includes(q));
+        list.slice(0, 6).forEach((p) => {
+          const item = document.createElement("button");
+          item.type = "button";
+          item.className = "w-full flex justify-between items-center gap-3 px-4 py-2.5 text-left text-xs sm:text-sm text-main hover:text-[#d70018]";
+          const name = document.createElement("span");
+          name.textContent = p.name;
+          const price = document.createElement("strong");
+          price.className = "shrink-0 text-[#d70018]";
+          price.textContent = formatVND(p.price);
+          item.append(name, price);
+          item.addEventListener("click", () => {
+            input.value = p.name;
+            input.dispatchEvent(new Event("input"));
+            goToProducts();
+          });
+          box.appendChild(item);
+        });
+        box.hidden = !list.length;
+      }
+
+      input.addEventListener("input", suggest);
+      input.addEventListener("focus", suggest);
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") box.hidden = true;
+        if (e.key === "Enter" && !e.isComposing && input.value.trim()) {
+          e.preventDefault();
+          goToProducts();
+        }
+      });
+      document.getElementById("clear-search-btn").addEventListener("click", () => { box.hidden = true; });
+      document.addEventListener("click", (e) => {
+        if (!input.parentElement.contains(e.target)) box.hidden = true;
+      });
+    })();
+  </script>
 </body>
 </html>
