@@ -395,7 +395,9 @@
 
     /* === SỬA LỖI: khóa trang nền khi đang mở cửa sổ (chi tiết sản phẩm, giỏ hàng...) === */
     html.modal-lock, html.modal-lock body { overflow: hidden; overscroll-behavior: none; }
-    .modal-backdrop, .modal-backdrop * { overscroll-behavior: contain; }
+    .modal-backdrop, .modal-panel, .drawer-panel { overscroll-behavior: contain; }
+    html.modal-lock body { position: fixed; left: 0; right: 0; width: 100%; }
+    #product-modal #rev-list { max-height: none; overflow: visible; }
 
     /* === TỐI ƯU ĐIỆN THOẠI (chỉ áp dụng màn hình nhỏ) === */
     @media (max-width: 639px) {
@@ -414,7 +416,87 @@
       /* Logo và các nút nằm chung một hàng */
       #auth-header-text { display: none; }
     }
+
+    /* === Thanh cuộn gọn trong các cửa sổ === */
+    .modal-panel::-webkit-scrollbar, .drawer-panel::-webkit-scrollbar { width: 6px; }
+    .modal-panel::-webkit-scrollbar-track, .drawer-panel::-webkit-scrollbar-track { background: transparent; margin: 22px 0; }
+    .modal-panel::-webkit-scrollbar-thumb, .drawer-panel::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, .55); border-radius: 99px; }
+    .modal-panel::-webkit-scrollbar-thumb:hover { background: #d70018; }
+    @supports not selector(::-webkit-scrollbar) { .modal-panel, .drawer-panel { scrollbar-width: thin; scrollbar-color: rgba(148, 163, 184, .55) transparent; } }
+
+    /* === Lướt chi tiết sản phẩm nhẹ hơn: bỏ làm mờ, tạm dừng hiệu ứng phía sau === */
+    #product-modal, #product-modal .surface-card { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+    #product-modal .modal-panel { -webkit-overflow-scrolling: touch; }
+    #product-modal .modal-panel > .sticky { background: var(--bg-card); }
+    html.modal-lock [class*="float-jump"], html.modal-lock [class*="float-jump"] *, html.modal-lock [class*="radar"] { animation-play-state: paused !important; }
+
+    /* Khung liên hệ admin */
+    .contact-box { background: var(--bg-soft); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 14px; font-size: 13px; line-height: 1.55; }
+    .contact-title { font-weight: 800; margin-bottom: 4px; }
+    .contact-box a { display: block; margin-top: 10px; padding: 10px; border-radius: 12px; background: #0068ff; color: #fff; text-align: center; font-weight: 800; }
+    /* Đội ngũ thiết kế */
+    .team-box { text-align: center; padding: 8px 16px 24px; }
+    .team-label { font-size: 11px; font-weight: 800; letter-spacing: .28em; color: #d70018; }
+    .team-box h4 { font-size: 18px; font-weight: 900; margin: 4px 0 14px; }
+    .team-box ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+    .team-box li { padding: 9px 16px; border-radius: 99px; font-size: 13px; font-weight: 700; background: var(--bg-soft); border: 1px solid var(--border-subtle); transition: transform .2s, border-color .2s; }
+    .team-box li::before { content: "✦"; color: #f59e0b; margin-right: 8px; }
+    .team-box li:hover { transform: translateY(-2px); border-color: #d70018; }
+
+    .extra-box { max-width: 720px; margin: 32px auto 0; padding: 20px; width: calc(100% - 24px); background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 20px; scroll-margin-top: 170px; font-size: 14px; }
+    .extra-box[hidden] { display: none; }
+    .extra-box h3 { font-size: 18px; font-weight: 900; margin-bottom: 8px; }
+    .extra-box small { display: block; margin-top: 10px; opacity: .65; }
+    .lookup-row { display: flex; gap: 8px; margin-top: 12px; }
+    .lookup-row input { flex: 1; min-width: 0; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--border-subtle); background: var(--bg-soft); }
+    .lookup-row button { padding: 0 18px; border-radius: 12px; background: #d70018; color: #fff; font-weight: 800; }
+    #lookup-result p { margin-top: 10px; }
+    .order-card { margin-top: 10px; padding: 12px; border-radius: 12px; background: var(--bg-soft); line-height: 1.6; }
+    .order-status { display: inline-block; margin-top: 4px; padding: 2px 10px; border-radius: 99px; background: #f59e0b; color: #1f2430; font-size: 12px; font-weight: 800; }
+    #viewed-list { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+    #viewed-list button, .inst-months button { flex-shrink: 0; padding: 8px 14px; border-radius: 99px; background: var(--bg-soft); border: 1px solid var(--border-subtle); font-size: 12px; font-weight: 700; }
+    .inst-months { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+    .inst-months button { background: var(--bg-card); }
+    .inst-months button.on { background: #d70018; border-color: #d70018; color: #fff; }
+
+    /* === Thanh menu: một hàng, đúng thứ tự trang, chuyển động lần lượt === */
+    .nav-link, .nav-link.nav-active { white-space: nowrap; font-weight: 700; }
+    #main-nav { flex-wrap: nowrap; white-space: nowrap; }
+    #main-nav .nav-link { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; line-height: 1.5; transition: color .3s ease, transform .3s cubic-bezier(.22, 1, .36, 1); }
+    #main-nav .nav-link:hover { transform: translateY(-2px); }
+    #mobile-nav .nav-link { transition: background-color .3s ease, color .3s ease, border-color .3s ease, transform .2s ease; }
+    #mobile-nav .nav-link:active { transform: scale(.95); }
+    #main-nav .animate-ping { animation: navPulse 1.6s ease-in-out infinite; }
+    @keyframes navPulse { 50% { opacity: .35; transform: scale(.75); } }
+    @keyframes navIn { from { opacity: 0; transform: translateY(-8px); } }
+    #main-nav .nav-link, #mobile-nav .nav-link { animation: navIn .45s cubic-bezier(.22, 1, .36, 1) backwards; }
+    #main-nav .nav-link:nth-child(2), #mobile-nav .nav-link:nth-child(2) { animation-delay: .08s; }
+    #main-nav .nav-link:nth-child(3), #mobile-nav .nav-link:nth-child(3) { animation-delay: .16s; }
+    #main-nav .nav-link:nth-child(4), #mobile-nav .nav-link:nth-child(4) { animation-delay: .24s; }
+    #main-nav .nav-link:nth-child(5), #mobile-nav .nav-link:nth-child(5) { animation-delay: .32s; }
+    #main-nav .nav-link:nth-child(6), #mobile-nav .nav-link:nth-child(6) { animation-delay: .4s; }
+    /* Máy tính: menu nằm riêng một hàng ở giữa để ô tìm kiếm rộng rãi */
+    @media (min-width: 1280px) { header > div:has(> #main-nav) { flex-wrap: wrap; } #main-nav { order: 10; flex: 0 0 100%; justify-content: center; gap: 32px; padding-bottom: 6px; position: relative; } #main-nav .nav-indicator { bottom: 0; left: 0; } }
+    @media (prefers-reduced-motion: reduce) { #main-nav .nav-link, #mobile-nav .nav-link { animation: none; } }
   </style>
+<style>
+  .nav-indicator { left: 0; transition: none; }
+  main > section[id] + section[id] { border-top: 1px solid var(--border-subtle); }
+  .reveal { will-change: auto; }
+  #video-playlist { overscroll-behavior: contain; }
+  @media (max-width: 767px) { .glass-header { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--bg-primary); } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto !important; } .reveal { opacity: 1; transform: none; transition: none; } }
+</style>
+<style>
+  /* Cuộn mượt: bỏ làm mờ nền, lớp đồ họa thừa và hiệu ứng hiện dần */
+  *, *::before, *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  .glass-header { background: var(--bg-primary); will-change: auto; }
+  .product-card, .product-card-img, .nav-indicator { will-change: auto; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .modal-backdrop:not(.open) { visibility: hidden; transition: opacity .25s, visibility 0s .25s; }
+  html.is-scrolling *, html.is-scrolling *::before, html.is-scrolling *::after { animation-play-state: paused !important; }
+</style>
+<link rel="preconnect" href="https://i.ytimg.com">
 <noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
 </head>
 <body class="antialiased selection:bg-amber-400 selection:text-black">
@@ -497,6 +579,7 @@
           <span class="w-2 h-2 rounded-full bg-red-600 animate-ping"></span>
           Video Review
         </a>
+        <a href="#tra-cuu" data-nav="tra-cuu" class="nav-link hover:text-[#d70018]">📦 Tra đơn</a>
         <span id="nav-indicator" class="nav-indicator"></span>
       </nav>
 
@@ -543,6 +626,7 @@
       <a href="#laptops-section" data-nav="laptops-section" class="nav-link shrink-0 px-2.5 py-1 rounded-full surface-soft hover:text-[#d70018]">💻 Laptop</a>
       <a href="#vouchers" data-nav="vouchers" class="nav-link shrink-0 px-2.5 py-1 rounded-full surface-soft hover:text-[#d70018]">🎟️ Voucher</a>
       <a href="#video-reviews" data-nav="video-reviews" class="nav-link shrink-0 px-2.5 py-1 rounded-full surface-soft hover:text-[#d70018]">▶️ Video</a>
+      <a href="#tra-cuu" data-nav="tra-cuu" class="nav-link shrink-0 px-2.5 py-1 rounded-full surface-soft hover:text-[#d70018]">📦 Tra đơn</a>
     </div>
   </header>
 
@@ -550,7 +634,7 @@
     <!-- =========================================================================
          HƯỚNG DẪN THAY ẢNH BANNER & THÊM/SỬA CHỮ HERO BANNER:
          - Đổi tiêu đề chính ở thẻ <h1>, đổi đoạn mô tả ở thẻ <p>.
-         - Đổi ảnh Showcase nổi bật ở thuộc tính src="..." của thẻ <img> bên cột phải.
+         - Đổi ảnh Showcase nổi bật ở thuộc tính src="..." của thẻ <img decoding="async"> bên cột phải.
          - Đổi hotline & địa chỉ nhanh nhất ở phần SHOP_CONFIG cuối file.
     ========================================================================= -->
     <section class="relative overflow-hidden hero-tet-bg text-white">
@@ -614,7 +698,7 @@
               <span class="text-[11px] sm:text-xs text-amber-200 font-bold">Showroom Bồng Sơn</span>
             </div>
             <div class="aspect-[4/3] rounded-2xl overflow-hidden bg-black/40 border border-white/25 mb-3 relative">
-              <img
+              <img decoding="async"
                 src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/IPhone_16_Pro_series.jpg/960px-IPhone_16_Pro_series.jpg"
                 alt="Siêu phẩm công nghệ Tết Dương Lịch 2027 tại GR1"
                 class="w-full h-full object-cover group-hover:scale-105 transition duration-700"
@@ -677,7 +761,7 @@
           <div class="bg-white text-slate-900 rounded-2xl p-2.5 sm:p-3.5 shadow-lg flex flex-col justify-between cursor-pointer hover:-translate-y-1 transition" onclick="openProductModal('iphone-16-pro-max')">
             <div>
               <div class="relative aspect-[4/3] rounded-xl overflow-hidden bg-slate-100 mb-2 sm:mb-3">
-                <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/IPhone_16_Pro_Max_Desert_Titanium_Rear.png/960px-IPhone_16_Pro_Max_Desert_Titanium_Rear.png" alt="iPhone 16 Pro Max Chính Hãng VN/A" loading="lazy" decoding="async" onerror="this.src='data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'600'%20height%3D'450'%20viewBox%3D'0%200%20600%20450'%3E%0A%20%20%20%20%20%20%20%20%3Crect%20width%3D'600'%20height%3D'450'%20fill%3D'%23f1f5f9'%2F%3E%0A%20%20%20%20%20%20%20%20%3Ctext%20x%3D'50%25'%20y%3D'50%25'%20fill%3D'%23d70018'%20font-family%3D'sans-serif'%20font-weight%3D'bold'%20font-size%3D'26'%20text-anchor%3D'middle'%20dominant-baseline%3D'middle'%3EGR1%20TECH%202027%3C%2Ftext%3E%0A%20%20%20%20%20%20%3C%2Fsvg%3E'" class="w-full h-full object-cover">
+                <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/IPhone_16_Pro_Max_Desert_Titanium_Rear.png/960px-IPhone_16_Pro_Max_Desert_Titanium_Rear.png" alt="iPhone 16 Pro Max Chính Hãng VN/A" loading="lazy" decoding="async" onerror="this.src='data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27600%27%20height%3D%27450%27%20viewBox%3D%270%200%20600%20450%27%3E%0A%20%20%20%20%20%20%20%20%3Crect%20width%3D%27600%27%20height%3D%27450%27%20fill%3D%27%23f1f5f9%27%2F%3E%0A%20%20%20%20%20%20%20%20%3Ctext%20x%3D%2750%25%27%20y%3D%2750%25%27%20fill%3D%27%23d70018%27%20font-family%3D%27sans-serif%27%20font-weight%3D%27bold%27%20font-size%3D%2726%27%20text-anchor%3D%27middle%27%20dominant-baseline%3D%27middle%27%3EGR1%20TECH%202027%3C%2Ftext%3E%0A%20%20%20%20%20%20%3C%2Fsvg%3E'" class="w-full h-full object-cover">
                 <span class="absolute top-1.5 left-1.5 px-1.5 sm:px-2 py-0.5 rounded-full bg-[#d70018] text-white text-[10px] sm:text-[11px] font-black">-10%</span>
               </div>
               <h3 class="text-[11px] sm:text-sm font-extrabold text-slate-900 line-clamp-2 min-h-[32px] sm:min-h-[38px]">iPhone 16 Pro Max Chính Hãng VN/A</h3>
@@ -697,7 +781,7 @@
           <div class="bg-white text-slate-900 rounded-2xl p-2.5 sm:p-3.5 shadow-lg flex flex-col justify-between cursor-pointer hover:-translate-y-1 transition" onclick="openProductModal('galaxy-s25-ultra')">
             <div>
               <div class="relative aspect-[4/3] rounded-xl overflow-hidden bg-slate-100 mb-2 sm:mb-3">
-                <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Samsung_Galaxy_S25_Ultra_Titanium_Silverblue.jpg/960px-Samsung_Galaxy_S25_Ultra_Titanium_Silverblue.jpg" alt="Samsung Galaxy S25 Ultra 5G" loading="lazy" decoding="async" onerror="this.src='data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'600'%20height%3D'450'%20viewBox%3D'0%200%20600%20450'%3E%0A%20%20%20%20%20%20%20%20%3Crect%20width%3D'600'%20height%3D'450'%20fill%3D'%23f1f5f9'%2F%3E%0A%20%20%20%20%20%20%20%20%3Ctext%20x%3D'50%25'%20y%3D'50%25'%20fill%3D'%23d70018'%20font-family%3D'sans-serif'%20font-weight%3D'bold'%20font-size%3D'26'%20text-anchor%3D'middle'%20dominant-baseline%3D'middle'%3EGR1%20TECH%202027%3C%2Ftext%3E%0A%20%20%20%20%20%20%3C%2Fsvg%3E'" class="w-full h-full object-cover">
+                <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Samsung_Galaxy_S25_Ultra_Titanium_Silverblue.jpg/960px-Samsung_Galaxy_S25_Ultra_Titanium_Silverblue.jpg" alt="Samsung Galaxy S25 Ultra 5G" loading="lazy" decoding="async" onerror="this.src='data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27600%27%20height%3D%27450%27%20viewBox%3D%270%200%20600%20450%27%3E%0A%20%20%20%20%20%20%20%20%3Crect%20width%3D%27600%27%20height%3D%27450%27%20fill%3D%27%23f1f5f9%27%2F%3E%0A%20%20%20%20%20%20%20%20%3Ctext%20x%3D%2750%25%27%20y%3D%2750%25%27%20fill%3D%27%23d70018%27%20font-family%3D%27sans-serif%27%20font-weight%3D%27bold%27%20font-size%3D%2726%27%20text-anchor%3D%27middle%27%20dominant-baseline%3D%27middle%27%3EGR1%20TECH%202027%3C%2Ftext%3E%0A%20%20%20%20%20%20%3C%2Fsvg%3E'" class="w-full h-full object-cover">
                 <span class="absolute top-1.5 left-1.5 px-1.5 sm:px-2 py-0.5 rounded-full bg-[#d70018] text-white text-[10px] sm:text-[11px] font-black">-15%</span>
               </div>
               <h3 class="text-[11px] sm:text-sm font-extrabold text-slate-900 line-clamp-2 min-h-[32px] sm:min-h-[38px]">Samsung Galaxy S25 Ultra 5G</h3>
@@ -717,7 +801,7 @@
           <div class="bg-white text-slate-900 rounded-2xl p-2.5 sm:p-3.5 shadow-lg flex flex-col justify-between cursor-pointer hover:-translate-y-1 transition" onclick="openProductModal('galaxy-a55-5g')">
             <div>
               <div class="relative aspect-[4/3] rounded-xl overflow-hidden bg-slate-100 mb-2 sm:mb-3">
-                <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Samsung_Galaxy_A55_5G_2024.jpg/1280px-Samsung_Galaxy_A55_5G_2024.jpg" alt="Samsung Galaxy A55 5G" loading="lazy" decoding="async" onerror="this.src='data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'600'%20height%3D'450'%20viewBox%3D'0%200%20600%20450'%3E%0A%20%20%20%20%20%20%20%20%3Crect%20width%3D'600'%20height%3D'450'%20fill%3D'%23f1f5f9'%2F%3E%0A%20%20%20%20%20%20%20%20%3Ctext%20x%3D'50%25'%20y%3D'50%25'%20fill%3D'%23d70018'%20font-family%3D'sans-serif'%20font-weight%3D'bold'%20font-size%3D'26'%20text-anchor%3D'middle'%20dominant-baseline%3D'middle'%3EGR1%20TECH%202027%3C%2Ftext%3E%0A%20%20%20%20%20%20%3C%2Fsvg%3E'" class="w-full h-full object-cover">
+                <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Samsung_Galaxy_A55_5G_2024.jpg/1280px-Samsung_Galaxy_A55_5G_2024.jpg" alt="Samsung Galaxy A55 5G" loading="lazy" decoding="async" onerror="this.src='data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27600%27%20height%3D%27450%27%20viewBox%3D%270%200%20600%20450%27%3E%0A%20%20%20%20%20%20%20%20%3Crect%20width%3D%27600%27%20height%3D%27450%27%20fill%3D%27%23f1f5f9%27%2F%3E%0A%20%20%20%20%20%20%20%20%3Ctext%20x%3D%2750%25%27%20y%3D%2750%25%27%20fill%3D%27%23d70018%27%20font-family%3D%27sans-serif%27%20font-weight%3D%27bold%27%20font-size%3D%2726%27%20text-anchor%3D%27middle%27%20dominant-baseline%3D%27middle%27%3EGR1%20TECH%202027%3C%2Ftext%3E%0A%20%20%20%20%20%20%3C%2Fsvg%3E'" class="w-full h-full object-cover">
                 <span class="absolute top-1.5 left-1.5 px-1.5 sm:px-2 py-0.5 rounded-full bg-[#d70018] text-white text-[10px] sm:text-[11px] font-black">-22%</span>
               </div>
               <h3 class="text-[11px] sm:text-sm font-extrabold text-slate-900 line-clamp-2 min-h-[32px] sm:min-h-[38px]">Samsung Galaxy A55 5G</h3>
@@ -737,7 +821,7 @@
           <div class="bg-white text-slate-900 rounded-2xl p-2.5 sm:p-3.5 shadow-lg flex flex-col justify-between cursor-pointer hover:-translate-y-1 transition" onclick="openProductModal('acer-nitro-v-15')">
             <div>
               <div class="relative aspect-[4/3] rounded-xl overflow-hidden bg-slate-100 mb-2 sm:mb-3">
-                <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Acer_Nitro_2026-08-15_gaming_laptop.jpg/1280px-Acer_Nitro_2026-08-15_gaming_laptop.jpg" alt="Acer Nitro V 15 Gaming RTX 4050" loading="lazy" decoding="async" onerror="this.src='data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'600'%20height%3D'450'%20viewBox%3D'0%200%20600%20450'%3E%0A%20%20%20%20%20%20%20%20%3Crect%20width%3D'600'%20height%3D'450'%20fill%3D'%23f1f5f9'%2F%3E%0A%20%20%20%20%20%20%20%20%3Ctext%20x%3D'50%25'%20y%3D'50%25'%20fill%3D'%23d70018'%20font-family%3D'sans-serif'%20font-weight%3D'bold'%20font-size%3D'26'%20text-anchor%3D'middle'%20dominant-baseline%3D'middle'%3EGR1%20TECH%202027%3C%2Ftext%3E%0A%20%20%20%20%20%20%3C%2Fsvg%3E'" class="w-full h-full object-cover">
+                <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Acer_Nitro_2026-08-15_gaming_laptop.jpg/1280px-Acer_Nitro_2026-08-15_gaming_laptop.jpg" alt="Acer Nitro V 15 Gaming RTX 4050" loading="lazy" decoding="async" onerror="this.src='data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27600%27%20height%3D%27450%27%20viewBox%3D%270%200%20600%20450%27%3E%0A%20%20%20%20%20%20%20%20%3Crect%20width%3D%27600%27%20height%3D%27450%27%20fill%3D%27%23f1f5f9%27%2F%3E%0A%20%20%20%20%20%20%20%20%3Ctext%20x%3D%2750%25%27%20y%3D%2750%25%27%20fill%3D%27%23d70018%27%20font-family%3D%27sans-serif%27%20font-weight%3D%27bold%27%20font-size%3D%2726%27%20text-anchor%3D%27middle%27%20dominant-baseline%3D%27middle%27%3EGR1%20TECH%202027%3C%2Ftext%3E%0A%20%20%20%20%20%20%3C%2Fsvg%3E'" class="w-full h-full object-cover">
                 <span class="absolute top-1.5 left-1.5 px-1.5 sm:px-2 py-0.5 rounded-full bg-[#d70018] text-white text-[10px] sm:text-[11px] font-black">-18%</span>
               </div>
               <h3 class="text-[11px] sm:text-sm font-extrabold text-slate-900 line-clamp-2 min-h-[32px] sm:min-h-[38px]">Acer Nitro V 15 Gaming RTX 4050</h3>
@@ -804,10 +888,10 @@
 
       <!-- Lưới Điện thoại: 2 cột trên Mobile, 3 cột trên Tablet, 4 cột trên PC -->
       <div id="phones-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
-        <article class="product-card tab-animate-item rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 flex flex-col justify-between group" style="animation-delay:0ms" onmousemove="tiltCard(event, this)" onmouseleave="resetTilt(this)">
+        <article class="product-card tab-animate-item rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 flex flex-col justify-between group" style="animation-delay:0ms" onmouseleave="resetTilt(this)">
           <div>
             <div class="relative aspect-[4/3] rounded-xl sm:rounded-2xl overflow-hidden surface-soft mb-2.5 sm:mb-3.5 cursor-pointer" onclick="openProductModal('galaxy-a55-5g')">
-              <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Samsung_Galaxy_A55_5G_2024.jpg/1280px-Samsung_Galaxy_A55_5G_2024.jpg" alt="Samsung Galaxy A55 5G" loading="lazy" decoding="async" onerror="this.src='data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'600'%20height%3D'450'%20viewBox%3D'0%200%20600%20450'%3E%0A%20%20%20%20%20%20%20%20%3Crect%20width%3D'600'%20height%3D'450'%20fill%3D'%23f1f5f9'%2F%3E%0A%20%20%20%20%20%20%20%20%3Ctext%20x%3D'50%25'%20y%3D'50%25'%20fill%3D'%23d70018'%20font-family%3D'sans-serif'%20font-weight%3D'bold'%20font-size%3D'26'%20text-anchor%3D'middle'%20dominant-baseline%3D'middle'%3EGR1%20TECH%202027%3C%2Ftext%3E%0A%20%20%20%20%20%20%3C%2Fsvg%3E'" class="product-card-img w-full h-full object-cover">
+              <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Samsung_Galaxy_A55_5G_2024.jpg/1280px-Samsung_Galaxy_A55_5G_2024.jpg" alt="Samsung Galaxy A55 5G" loading="lazy" decoding="async" onerror="this.src='data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27600%27%20height%3D%27450%27%20viewBox%3D%270%200%20600%20450%27%3E%0A%20%20%20%20%20%20%20%20%3Crect%20width%3D%27600%27%20height%3D%27450%27%20fill%3D%27%23f1f5f9%27%2F%3E%0A%20%20%20%20%20%20%20%20%3Ctext%20x%3D%2750%25%27%20y%3D%2750%25%27%20fill%3D%27%23d70018%27%20font-family%3D%27sans-serif%27%20font-weight%3D%27bold%27%20font-size%3D%2726%27%20text-anchor%3D%27middle%27%20dominant-baseline%3D%27middle%27%3EGR1%20TECH%202027%3C%2Ftext%3E%0A%20%20%20%20%20%20%3C%2Fsvg%3E'" class="product-card-img w-full h-full object-cover">
               <div class="absolute top-1.5 sm:top-2.5 left-1.5 sm:left-2.5 flex flex-wrap gap-1">
                 <span class="px-1.5 sm:px-2 py-0.5 rounded-full bg-[#d70018] text-white text-[10px] sm:text-[11px] font-extrabold shadow">-22%</span>
                 <span class="hidden sm:inline-block px-2 py-0.5 rounded-full bg-white/90 text-slate-900 text-[10px] font-extrabold shadow">Trả góp 0%</span>
@@ -885,10 +969,10 @@
           </div>
         </article>
       
-        <article class="product-card tab-animate-item rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 flex flex-col justify-between group" style="animation-delay:45ms" onmousemove="tiltCard(event, this)" onmouseleave="resetTilt(this)">
+        <article class="product-card tab-animate-item rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 flex flex-col justify-between group" style="animation-delay:45ms" onmouseleave="resetTilt(this)">
           <div>
             <div class="relative aspect-[4/3] rounded-xl sm:rounded-2xl overflow-hidden surface-soft mb-2.5 sm:mb-3.5 cursor-pointer" onclick="openProductModal('iphone-16-pro-max')">
-              <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/IPhone_16_Pro_Max_Desert_Titanium_Rear.png/960px-IPhone_16_Pro_Max_Desert_Titanium_Rear.png" alt="iPhone 16 Pro Max Chính Hãng VN/A" loading="lazy" decoding="async" onerror="this.src='data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'600'%20height%3D'450'%20viewBox%3D'0%200%20600%20450'%3E%0A%20%20%20%20%20%20%20%20%3Crect%20width%3D'600'%20height%3D'450'%20fill%3D'%23f1f5f9'%2F%3E%0A%20%20%20%20%20%20%20%20%3Ctext%20x%3D'50%25'%20y%3D'50%25'%20fill%3D'%23d70018'%20font-family%3D'sans-serif'%20font-weight%3D'bold'%20font-size%3D'26'%20text-anchor%3D'middle'%20dominant-baseline%3D'middle'%3EGR1%20TECH%202027%3C%2Ftext%3E%0A%20%20%20%20%20%20%3C%2Fsvg%3E'" class="product-card-img w-full h-full object-cover">
+              <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/IPhone_16_Pro_Max_Desert_Titanium_Rear.png/960px-IPhone_16_Pro_Max_Desert_Titanium_Rear.png" alt="iPhone 16 Pro Max Chính Hãng VN/A" loading="lazy" decoding="async" onerror="this.src='data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27600%27%20height%3D%27450%27%20viewBox%3D%270%200%20600%20450%27%3E%0A%20%20%20%20%20%20%20%20%3Crect%20width%3D%27600%27%20height%3D%27450%27%20fill%3D%27%23f1f5f9%27%2F%3E%0A%20%20%20%20%20%20%20%20%3Ctext%20x%3D%2750%25%27%20y%3D%2750%25%27%20fill%3D%27%23d70018%27%20font-family%3D%27sans-serif%27%20font-weight%3D%27bold%27%20font-size%3D%2726%27%20text-anchor%3D%27middle%27%20dominant-baseline%3D%27middle%27%3EGR1%20TECH%202027%3C%2Ftext%3E%0A%20%20%20%20%20%20%3C%2Fsvg%3E'" class="product-card-img w-full h-full object-cover">
               <div class="absolute top-1.5 sm:top-2.5 left-1.5 sm:left-2.5 flex flex-wrap gap-1">
                 <span class="px-1.5 sm:px-2 py-0.5 rounded-full bg-[#d70018] text-white text-[10px] sm:text-[11px] font-extrabold shadow">-10%</span>
                 <span class="hidden sm:inline-block px-2 py-0.5 rounded-full bg-white/90 text-slate-900 text-[10px] font-extrabold shadow">Trả góp 0%</span>
@@ -968,10 +1052,10 @@
           </div>
         </article>
       
-        <article class="product-card tab-animate-item rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 flex flex-col justify-between group" style="animation-delay:90ms" onmousemove="tiltCard(event, this)" onmouseleave="resetTilt(this)">
+        <article class="product-card tab-animate-item rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 flex flex-col justify-between group" style="animation-delay:90ms" onmouseleave="resetTilt(this)">
           <div>
             <div class="relative aspect-[4/3] rounded-xl sm:rounded-2xl overflow-hidden surface-soft mb-2.5 sm:mb-3.5 cursor-pointer" onclick="openProductModal('galaxy-s25-ultra')">
-              <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Samsung_Galaxy_S25_Ultra_Titanium_Silverblue.jpg/960px-Samsung_Galaxy_S25_Ultra_Titanium_Silverblue.jpg" alt="Samsung Galaxy S25 Ultra 5G" loading="lazy" decoding="async" onerror="this.src='data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'600'%20height%3D'450'%20viewBox%3D'0%200%20600%20450'%3E%0A%20%20%20%20%20%20%20%20%3Crect%20width%3D'600'%20height%3D'450'%20fill%3D'%23f1f5f9'%2F%3E%0A%20%20%20%20%20%20%20%20%3Ctext%20x%3D'50%25'%20y%3D'50%25'%20fill%3D'%23d70018'%20font-family%3D'sans-serif'%20font-weight%3D'bold'%20font-size%3D'26'%20text-anchor%3D'middle'%20dominant-baseline%3D'middle'%3EGR1%20TECH%202027%3C%2Ftext%3E%0A%20%20%20%20%20%20%3C%2Fsvg%3E'" class="product-card-img w-full h-full object-cover">
+              <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Samsung_Galaxy_S25_Ultra_Titanium_Silverblue.jpg/960px-Samsung_Galaxy_S25_Ultra_Titanium_Silverblue.jpg" alt="Samsung Galaxy S25 Ultra 5G" loading="lazy" decoding="async" onerror="this.src='data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27600%27%20height%3D%27450%27%20viewBox%3D%270%200%20600%20450%27%3E%0A%20%20%20%20%20%20%20%20%3Crect%20width%3D%27600%27%20height%3D%27450%27%20fill%3D%27%23f1f5f9%27%2F%3E%0A%20%20%20%20%20%20%20%20%3Ctext%20x%3D%2750%25%27%20y%3D%2750%25%27%20fill%3D%27%23d70018%27%20font-family%3D%27sans-serif%27%20font-weight%3D%27bold%27%20font-size%3D%2726%27%20text-anchor%3D%27middle%27%20dominant-baseline%3D%27middle%27%3EGR1%20TECH%202027%3C%2Ftext%3E%0A%20%20%20%20%20%20%3C%2Fsvg%3E'" class="product-card-img w-full h-full object-cover">
               <div class="absolute top-1.5 sm:top-2.5 left-1.5 sm:left-2.5 flex flex-wrap gap-1">
                 <span class="px-1.5 sm:px-2 py-0.5 rounded-full bg-[#d70018] text-white text-[10px] sm:text-[11px] font-extrabold shadow">-15%</span>
                 <span class="hidden sm:inline-block px-2 py-0.5 rounded-full bg-white/90 text-slate-900 text-[10px] font-extrabold shadow">Trả góp 0%</span>
@@ -1049,10 +1133,10 @@
           </div>
         </article>
       
-        <article class="product-card tab-animate-item rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 flex flex-col justify-between group" style="animation-delay:135ms" onmousemove="tiltCard(event, this)" onmouseleave="resetTilt(this)">
+        <article class="product-card tab-animate-item rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 flex flex-col justify-between group" style="animation-delay:135ms" onmouseleave="resetTilt(this)">
           <div>
             <div class="relative aspect-[4/3] rounded-xl sm:rounded-2xl overflow-hidden surface-soft mb-2.5 sm:mb-3.5 cursor-pointer" onclick="openProductModal('iphone-16')">
-              <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/About_iPhone_16_Ultramarine.jpg/960px-About_iPhone_16_Ultramarine.jpg" alt="iPhone 16 Chính Hãng VN/A" loading="lazy" decoding="async" onerror="this.src='data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'600'%20height%3D'450'%20viewBox%3D'0%200%20600%20450'%3E%0A%20%20%20%20%20%20%20%20%3Crect%20width%3D'600'%20height%3D'450'%20fill%3D'%23f1f5f9'%2F%3E%0A%20%20%20%20%20%20%20%20%3Ctext%20x%3D'50%25'%20y%3D'50%25'%20fill%3D'%23d70018'%20font-family%3D'sans-serif'%20font-weight%3D'bold'%20font-size%3D'26'%20text-anchor%3D'middle'%20dominant-baseline%3D'middle'%3EGR1%20TECH%202027%3C%2Ftext%3E%0A%20%20%20%20%20%20%3C%2Fsvg%3E'" class="product-card-img w-full h-full object-cover">
+              <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/About_iPhone_16_Ultramarine.jpg/960px-About_iPhone_16_Ultramarine.jpg" alt="iPhone 16 Chính Hãng VN/A" loading="lazy" decoding="async" onerror="this.src='data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27600%27%20height%3D%27450%27%20viewBox%3D%270%200%20600%20450%27%3E%0A%20%20%20%20%20%20%20%20%3Crect%20width%3D%27600%27%20height%3D%27450%27%20fill%3D%27%23f1f5f9%27%2F%3E%0A%20%20%20%20%20%20%20%20%3Ctext%20x%3D%2750%25%27%20y%3D%2750%25%27%20fill%3D%27%23d70018%27%20font-family%3D%27sans-serif%27%20font-weight%3D%27bold%27%20font-size%3D%2726%27%20text-anchor%3D%27middle%27%20dominant-baseline%3D%27middle%27%3EGR1%20TECH%202027%3C%2Ftext%3E%0A%20%20%20%20%20%20%3C%2Fsvg%3E'" class="product-card-img w-full h-full object-cover">
               <div class="absolute top-1.5 sm:top-2.5 left-1.5 sm:left-2.5 flex flex-wrap gap-1">
                 <span class="px-1.5 sm:px-2 py-0.5 rounded-full bg-[#d70018] text-white text-[10px] sm:text-[11px] font-extrabold shadow">-11%</span>
                 <span class="hidden sm:inline-block px-2 py-0.5 rounded-full bg-white/90 text-slate-900 text-[10px] font-extrabold shadow">Trả góp 0%</span>
@@ -1132,10 +1216,10 @@
           </div>
         </article>
       
-        <article class="product-card tab-animate-item rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 flex flex-col justify-between group" style="animation-delay:180ms" onmousemove="tiltCard(event, this)" onmouseleave="resetTilt(this)">
+        <article class="product-card tab-animate-item rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 flex flex-col justify-between group" style="animation-delay:180ms" onmouseleave="resetTilt(this)">
           <div>
             <div class="relative aspect-[4/3] rounded-xl sm:rounded-2xl overflow-hidden surface-soft mb-2.5 sm:mb-3.5 cursor-pointer" onclick="openProductModal('xiaomi-15-ultra')">
-              <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Xiaomi_17_Ultra_by_Leica_rear.jpg/960px-Xiaomi_17_Ultra_by_Leica_rear.jpg" alt="Xiaomi 15 Ultra 5G Leica Edition" loading="lazy" decoding="async" onerror="this.src='data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'600'%20height%3D'450'%20viewBox%3D'0%200%20600%20450'%3E%0A%20%20%20%20%20%20%20%20%3Crect%20width%3D'600'%20height%3D'450'%20fill%3D'%23f1f5f9'%2F%3E%0A%20%20%20%20%20%20%20%20%3Ctext%20x%3D'50%25'%20y%3D'50%25'%20fill%3D'%23d70018'%20font-family%3D'sans-serif'%20font-weight%3D'bold'%20font-size%3D'26'%20text-anchor%3D'middle'%20dominant-baseline%3D'middle'%3EGR1%20TECH%202027%3C%2Ftext%3E%0A%20%20%20%20%20%20%3C%2Fsvg%3E'" class="product-card-img w-full h-full object-cover">
+              <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Xiaomi_17_Ultra_by_Leica_rear.jpg/960px-Xiaomi_17_Ultra_by_Leica_rear.jpg" alt="Xiaomi 15 Ultra 5G Leica Edition" loading="lazy" decoding="async" onerror="this.src='data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27600%27%20height%3D%27450%27%20viewBox%3D%270%200%20600%20450%27%3E%0A%20%20%20%20%20%20%20%20%3Crect%20width%3D%27600%27%20height%3D%27450%27%20fill%3D%27%23f1f5f9%27%2F%3E%0A%20%20%20%20%20%20%20%20%3Ctext%20x%3D%2750%25%27%20y%3D%2750%25%27%20fill%3D%27%23d70018%27%20font-family%3D%27sans-serif%27%20font-weight%3D%27bold%27%20font-size%3D%2726%27%20text-anchor%3D%27middle%27%20dominant-baseline%3D%27middle%27%3EGR1%20TECH%202027%3C%2Ftext%3E%0A%20%20%20%20%20%20%3C%2Fsvg%3E'" class="product-card-img w-full h-full object-cover">
               <div class="absolute top-1.5 sm:top-2.5 left-1.5 sm:left-2.5 flex flex-wrap gap-1">
                 <span class="px-1.5 sm:px-2 py-0.5 rounded-full bg-[#d70018] text-white text-[10px] sm:text-[11px] font-extrabold shadow">-15%</span>
                 <span class="hidden sm:inline-block px-2 py-0.5 rounded-full bg-white/90 text-slate-900 text-[10px] font-extrabold shadow">Trả góp 0%</span>
@@ -1211,10 +1295,10 @@
           </div>
         </article>
       
-        <article class="product-card tab-animate-item rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 flex flex-col justify-between group" style="animation-delay:225ms" onmousemove="tiltCard(event, this)" onmouseleave="resetTilt(this)">
+        <article class="product-card tab-animate-item rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 flex flex-col justify-between group" style="animation-delay:225ms" onmouseleave="resetTilt(this)">
           <div>
             <div class="relative aspect-[4/3] rounded-xl sm:rounded-2xl overflow-hidden surface-soft mb-2.5 sm:mb-3.5 cursor-pointer" onclick="openProductModal('oppo-find-x8-pro')">
-              <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/OPPO_Find_X8_Pro_white_back.png/1280px-OPPO_Find_X8_Pro_white_back.png" alt="OPPO Find X8 Pro 5G Hasselblad" loading="lazy" decoding="async" onerror="this.src='data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'600'%20height%3D'450'%20viewBox%3D'0%200%20600%20450'%3E%0A%20%20%20%20%20%20%20%20%3Crect%20width%3D'600'%20height%3D'450'%20fill%3D'%23f1f5f9'%2F%3E%0A%20%20%20%20%20%20%20%20%3Ctext%20x%3D'50%25'%20y%3D'50%25'%20fill%3D'%23d70018'%20font-family%3D'sans-serif'%20font-weight%3D'bold'%20font-size%3D'26'%20text-anchor%3D'middle'%20dominant-baseline%3D'middle'%3EGR1%20TECH%202027%3C%2Ftext%3E%0A%20%20%20%20%20%20%3C%2Fsvg%3E'" class="product-card-img w-full h-full object-cover">
+              <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/OPPO_Find_X8_Pro_white_back.png/1280px-OPPO_Find_X8_Pro_white_back.png" alt="OPPO Find X8 Pro 5G Hasselblad" loading="lazy" decoding="async" onerror="this.src='data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27600%27%20height%3D%27450%27%20viewBox%3D%270%200%20600%20450%27%3E%0A%20%20%20%20%20%20%20%20%3Crect%20width%3D%27600%27%20height%3D%27450%27%20fill%3D%27%23f1f5f9%27%2F%3E%0A%20%20%20%20%20%20%20%20%3Ctext%20x%3D%2750%25%27%20y%3D%2750%25%27%20fill%3D%27%23d70018%27%20font-family%3D%27sans-serif%27%20font-weight%3D%27bold%27%20font-size%3D%2726%27%20text-anchor%3D%27middle%27%20dominant-baseline%3D%27middle%27%3EGR1%20TECH%202027%3C%2Ftext%3E%0A%20%20%20%20%20%20%3C%2Fsvg%3E'" class="product-card-img w-full h-full object-cover">
               <div class="absolute top-1.5 sm:top-2.5 left-1.5 sm:left-2.5 flex flex-wrap gap-1">
                 <span class="px-1.5 sm:px-2 py-0.5 rounded-full bg-[#d70018] text-white text-[10px] sm:text-[11px] font-extrabold shadow">-14%</span>
                 <span class="hidden sm:inline-block px-2 py-0.5 rounded-full bg-white/90 text-slate-900 text-[10px] font-extrabold shadow">Trả góp 0%</span>
@@ -1290,10 +1374,10 @@
           </div>
         </article>
       
-        <article class="product-card tab-animate-item rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 flex flex-col justify-between group" style="animation-delay:270ms" onmousemove="tiltCard(event, this)" onmouseleave="resetTilt(this)">
+        <article class="product-card tab-animate-item rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 flex flex-col justify-between group" style="animation-delay:270ms" onmouseleave="resetTilt(this)">
           <div>
             <div class="relative aspect-[4/3] rounded-xl sm:rounded-2xl overflow-hidden surface-soft mb-2.5 sm:mb-3.5 cursor-pointer" onclick="openProductModal('galaxy-z-fold6')">
-              <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/SAMSUNG_Galaxy_S24_Ultra.jpg/960px-SAMSUNG_Galaxy_S24_Ultra.jpg" alt="Samsung Galaxy Z Fold6 5G" loading="lazy" decoding="async" onerror="this.src='data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'600'%20height%3D'450'%20viewBox%3D'0%200%20600%20450'%3E%0A%20%20%20%20%20%20%20%20%3Crect%20width%3D'600'%20height%3D'450'%20fill%3D'%23f1f5f9'%2F%3E%0A%20%20%20%20%20%20%20%20%3Ctext%20x%3D'50%25'%20y%3D'50%25'%20fill%3D'%23d70018'%20font-family%3D'sans-serif'%20font-weight%3D'bold'%20font-size%3D'26'%20text-anchor%3D'middle'%20dominant-baseline%3D'middle'%3EGR1%20TECH%202027%3C%2Ftext%3E%0A%20%20%20%20%20%20%3C%2Fsvg%3E'" class="product-card-img w-full h-full object-cover">
+              <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/SAMSUNG_Galaxy_S24_Ultra.jpg/960px-SAMSUNG_Galaxy_S24_Ultra.jpg" alt="Samsung Galaxy Z Fold6 5G" loading="lazy" decoding="async" onerror="this.src='data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27600%27%20height%3D%27450%27%20viewBox%3D%270%200%20600%20450%27%3E%0A%20%20%20%20%20%20%20%20%3Crect%20width%3D%27600%27%20height%3D%27450%27%20fill%3D%27%23f1f5f9%27%2F%3E%0A%20%20%20%20%20%20%20%20%3Ctext%20x%3D%2750%25%27%20y%3D%2750%25%27%20fill%3D%27%23d70018%27%20font-family%3D%27sans-serif%27%20font-weight%3D%27bold%27%20font-size%3D%2726%27%20text-anchor%3D%27middle%27%20dominant-baseline%3D%27middle%27%3EGR1%20TECH%202027%3C%2Ftext%3E%0A%20%20%20%20%20%20%3C%2Fsvg%3E'" class="product-card-img w-full h-full object-cover">
               <div class="absolute top-1.5 sm:top-2.5 left-1.5 sm:left-2.5 flex flex-wrap gap-1">
                 <span class="px-1.5 sm:px-2 py-0.5 rounded-full bg-[#d70018] text-white text-[10px] sm:text-[11px] font-extrabold shadow">-20%</span>
                 <span class="hidden sm:inline-block px-2 py-0.5 rounded-full bg-white/90 text-slate-900 text-[10px] font-extrabold shadow">Trả góp 0%</span>
@@ -1421,10 +1505,10 @@
 
       <!-- Lưới Laptop: 2 cột trên Mobile, 3 cột trên Tablet, 4 cột trên PC -->
       <div id="laptops-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
-        <article class="product-card tab-animate-item rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 flex flex-col justify-between group" style="animation-delay:0ms" onmousemove="tiltCard(event, this)" onmouseleave="resetTilt(this)">
+        <article class="product-card tab-animate-item rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 flex flex-col justify-between group" style="animation-delay:0ms" onmouseleave="resetTilt(this)">
           <div>
             <div class="relative aspect-[4/3] rounded-xl sm:rounded-2xl overflow-hidden surface-soft mb-2.5 sm:mb-3.5 cursor-pointer" onclick="openProductModal('acer-nitro-v-15')">
-              <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Acer_Nitro_2026-08-15_gaming_laptop.jpg/1280px-Acer_Nitro_2026-08-15_gaming_laptop.jpg" alt="Acer Nitro V 15 Gaming RTX 4050" loading="lazy" decoding="async" onerror="this.src='data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'600'%20height%3D'450'%20viewBox%3D'0%200%20600%20450'%3E%0A%20%20%20%20%20%20%20%20%3Crect%20width%3D'600'%20height%3D'450'%20fill%3D'%23f1f5f9'%2F%3E%0A%20%20%20%20%20%20%20%20%3Ctext%20x%3D'50%25'%20y%3D'50%25'%20fill%3D'%23d70018'%20font-family%3D'sans-serif'%20font-weight%3D'bold'%20font-size%3D'26'%20text-anchor%3D'middle'%20dominant-baseline%3D'middle'%3EGR1%20TECH%202027%3C%2Ftext%3E%0A%20%20%20%20%20%20%3C%2Fsvg%3E'" class="product-card-img w-full h-full object-cover">
+              <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Acer_Nitro_2026-08-15_gaming_laptop.jpg/1280px-Acer_Nitro_2026-08-15_gaming_laptop.jpg" alt="Acer Nitro V 15 Gaming RTX 4050" loading="lazy" decoding="async" onerror="this.src='data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27600%27%20height%3D%27450%27%20viewBox%3D%270%200%20600%20450%27%3E%0A%20%20%20%20%20%20%20%20%3Crect%20width%3D%27600%27%20height%3D%27450%27%20fill%3D%27%23f1f5f9%27%2F%3E%0A%20%20%20%20%20%20%20%20%3Ctext%20x%3D%2750%25%27%20y%3D%2750%25%27%20fill%3D%27%23d70018%27%20font-family%3D%27sans-serif%27%20font-weight%3D%27bold%27%20font-size%3D%2726%27%20text-anchor%3D%27middle%27%20dominant-baseline%3D%27middle%27%3EGR1%20TECH%202027%3C%2Ftext%3E%0A%20%20%20%20%20%20%3C%2Fsvg%3E'" class="product-card-img w-full h-full object-cover">
               <div class="absolute top-1.5 sm:top-2.5 left-1.5 sm:left-2.5 flex flex-wrap gap-1">
                 <span class="px-1.5 sm:px-2 py-0.5 rounded-full bg-[#d70018] text-white text-[10px] sm:text-[11px] font-extrabold shadow">-18%</span>
                 <span class="hidden sm:inline-block px-2 py-0.5 rounded-full bg-white/90 text-slate-900 text-[10px] font-extrabold shadow">Trả góp 0%</span>
@@ -1500,10 +1584,10 @@
           </div>
         </article>
       
-        <article class="product-card tab-animate-item rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 flex flex-col justify-between group" style="animation-delay:45ms" onmousemove="tiltCard(event, this)" onmouseleave="resetTilt(this)">
+        <article class="product-card tab-animate-item rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 flex flex-col justify-between group" style="animation-delay:45ms" onmouseleave="resetTilt(this)">
           <div>
             <div class="relative aspect-[4/3] rounded-xl sm:rounded-2xl overflow-hidden surface-soft mb-2.5 sm:mb-3.5 cursor-pointer" onclick="openProductModal('macbook-air-13-m3')">
-              <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/MacBook_Air_keyboard_1.jpg/960px-MacBook_Air_keyboard_1.jpg" alt="MacBook Air 13 inch M3 (16GB RAM)" loading="lazy" decoding="async" onerror="this.src='data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'600'%20height%3D'450'%20viewBox%3D'0%200%20600%20450'%3E%0A%20%20%20%20%20%20%20%20%3Crect%20width%3D'600'%20height%3D'450'%20fill%3D'%23f1f5f9'%2F%3E%0A%20%20%20%20%20%20%20%20%3Ctext%20x%3D'50%25'%20y%3D'50%25'%20fill%3D'%23d70018'%20font-family%3D'sans-serif'%20font-weight%3D'bold'%20font-size%3D'26'%20text-anchor%3D'middle'%20dominant-baseline%3D'middle'%3EGR1%20TECH%202027%3C%2Ftext%3E%0A%20%20%20%20%20%20%3C%2Fsvg%3E'" class="product-card-img w-full h-full object-cover">
+              <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/MacBook_Air_keyboard_1.jpg/960px-MacBook_Air_keyboard_1.jpg" alt="MacBook Air 13 inch M3 (16GB RAM)" loading="lazy" decoding="async" onerror="this.src='data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27600%27%20height%3D%27450%27%20viewBox%3D%270%200%20600%20450%27%3E%0A%20%20%20%20%20%20%20%20%3Crect%20width%3D%27600%27%20height%3D%27450%27%20fill%3D%27%23f1f5f9%27%2F%3E%0A%20%20%20%20%20%20%20%20%3Ctext%20x%3D%2750%25%27%20y%3D%2750%25%27%20fill%3D%27%23d70018%27%20font-family%3D%27sans-serif%27%20font-weight%3D%27bold%27%20font-size%3D%2726%27%20text-anchor%3D%27middle%27%20dominant-baseline%3D%27middle%27%3EGR1%20TECH%202027%3C%2Ftext%3E%0A%20%20%20%20%20%20%3C%2Fsvg%3E'" class="product-card-img w-full h-full object-cover">
               <div class="absolute top-1.5 sm:top-2.5 left-1.5 sm:left-2.5 flex flex-wrap gap-1">
                 <span class="px-1.5 sm:px-2 py-0.5 rounded-full bg-[#d70018] text-white text-[10px] sm:text-[11px] font-extrabold shadow">-13%</span>
                 <span class="hidden sm:inline-block px-2 py-0.5 rounded-full bg-white/90 text-slate-900 text-[10px] font-extrabold shadow">Trả góp 0%</span>
@@ -1581,10 +1665,10 @@
           </div>
         </article>
       
-        <article class="product-card tab-animate-item rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 flex flex-col justify-between group" style="animation-delay:90ms" onmousemove="tiltCard(event, this)" onmouseleave="resetTilt(this)">
+        <article class="product-card tab-animate-item rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 flex flex-col justify-between group" style="animation-delay:90ms" onmouseleave="resetTilt(this)">
           <div>
             <div class="relative aspect-[4/3] rounded-xl sm:rounded-2xl overflow-hidden surface-soft mb-2.5 sm:mb-3.5 cursor-pointer" onclick="openProductModal('macbook-air-15-m3')">
-              <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/MacBook_Air_black.jpg/960px-MacBook_Air_black.jpg" alt="MacBook Air 15 inch M3" loading="lazy" decoding="async" onerror="this.src='data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'600'%20height%3D'450'%20viewBox%3D'0%200%20600%20450'%3E%0A%20%20%20%20%20%20%20%20%3Crect%20width%3D'600'%20height%3D'450'%20fill%3D'%23f1f5f9'%2F%3E%0A%20%20%20%20%20%20%20%20%3Ctext%20x%3D'50%25'%20y%3D'50%25'%20fill%3D'%23d70018'%20font-family%3D'sans-serif'%20font-weight%3D'bold'%20font-size%3D'26'%20text-anchor%3D'middle'%20dominant-baseline%3D'middle'%3EGR1%20TECH%202027%3C%2Ftext%3E%0A%20%20%20%20%20%20%3C%2Fsvg%3E'" class="product-card-img w-full h-full object-cover">
+              <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/MacBook_Air_black.jpg/960px-MacBook_Air_black.jpg" alt="MacBook Air 15 inch M3" loading="lazy" decoding="async" onerror="this.src='data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27600%27%20height%3D%27450%27%20viewBox%3D%270%200%20600%20450%27%3E%0A%20%20%20%20%20%20%20%20%3Crect%20width%3D%27600%27%20height%3D%27450%27%20fill%3D%27%23f1f5f9%27%2F%3E%0A%20%20%20%20%20%20%20%20%3Ctext%20x%3D%2750%25%27%20y%3D%2750%25%27%20fill%3D%27%23d70018%27%20font-family%3D%27sans-serif%27%20font-weight%3D%27bold%27%20font-size%3D%2726%27%20text-anchor%3D%27middle%27%20dominant-baseline%3D%27middle%27%3EGR1%20TECH%202027%3C%2Ftext%3E%0A%20%20%20%20%20%20%3C%2Fsvg%3E'" class="product-card-img w-full h-full object-cover">
               <div class="absolute top-1.5 sm:top-2.5 left-1.5 sm:left-2.5 flex flex-wrap gap-1">
                 <span class="px-1.5 sm:px-2 py-0.5 rounded-full bg-[#d70018] text-white text-[10px] sm:text-[11px] font-extrabold shadow">-11%</span>
                 <span class="hidden sm:inline-block px-2 py-0.5 rounded-full bg-white/90 text-slate-900 text-[10px] font-extrabold shadow">Trả góp 0%</span>
@@ -1662,10 +1746,10 @@
           </div>
         </article>
       
-        <article class="product-card tab-animate-item rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 flex flex-col justify-between group" style="animation-delay:135ms" onmousemove="tiltCard(event, this)" onmouseleave="resetTilt(this)">
+        <article class="product-card tab-animate-item rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 flex flex-col justify-between group" style="animation-delay:135ms" onmouseleave="resetTilt(this)">
           <div>
             <div class="relative aspect-[4/3] rounded-xl sm:rounded-2xl overflow-hidden surface-soft mb-2.5 sm:mb-3.5 cursor-pointer" onclick="openProductModal('macbook-pro-14-m4')">
-              <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/MacBook_Pro_16_%28M1_Pro%2C_2021%29_-_Wikipedia.jpg/960px-MacBook_Pro_16_%28M1_Pro%2C_2021%29_-_Wikipedia.jpg" alt="MacBook Pro 14 inch M4 Pro" loading="lazy" decoding="async" onerror="this.src='data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'600'%20height%3D'450'%20viewBox%3D'0%200%20600%20450'%3E%0A%20%20%20%20%20%20%20%20%3Crect%20width%3D'600'%20height%3D'450'%20fill%3D'%23f1f5f9'%2F%3E%0A%20%20%20%20%20%20%20%20%3Ctext%20x%3D'50%25'%20y%3D'50%25'%20fill%3D'%23d70018'%20font-family%3D'sans-serif'%20font-weight%3D'bold'%20font-size%3D'26'%20text-anchor%3D'middle'%20dominant-baseline%3D'middle'%3EGR1%20TECH%202027%3C%2Ftext%3E%0A%20%20%20%20%20%20%3C%2Fsvg%3E'" class="product-card-img w-full h-full object-cover">
+              <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/MacBook_Pro_16_%28M1_Pro%2C_2021%29_-_Wikipedia.jpg/960px-MacBook_Pro_16_%28M1_Pro%2C_2021%29_-_Wikipedia.jpg" alt="MacBook Pro 14 inch M4 Pro" loading="lazy" decoding="async" onerror="this.src='data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27600%27%20height%3D%27450%27%20viewBox%3D%270%200%20600%20450%27%3E%0A%20%20%20%20%20%20%20%20%3Crect%20width%3D%27600%27%20height%3D%27450%27%20fill%3D%27%23f1f5f9%27%2F%3E%0A%20%20%20%20%20%20%20%20%3Ctext%20x%3D%2750%25%27%20y%3D%2750%25%27%20fill%3D%27%23d70018%27%20font-family%3D%27sans-serif%27%20font-weight%3D%27bold%27%20font-size%3D%2726%27%20text-anchor%3D%27middle%27%20dominant-baseline%3D%27middle%27%3EGR1%20TECH%202027%3C%2Ftext%3E%0A%20%20%20%20%20%20%3C%2Fsvg%3E'" class="product-card-img w-full h-full object-cover">
               <div class="absolute top-1.5 sm:top-2.5 left-1.5 sm:left-2.5 flex flex-wrap gap-1">
                 <span class="px-1.5 sm:px-2 py-0.5 rounded-full bg-[#d70018] text-white text-[10px] sm:text-[11px] font-extrabold shadow">-6%</span>
                 <span class="hidden sm:inline-block px-2 py-0.5 rounded-full bg-white/90 text-slate-900 text-[10px] font-extrabold shadow">Trả góp 0%</span>
@@ -1741,10 +1825,10 @@
           </div>
         </article>
       
-        <article class="product-card tab-animate-item rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 flex flex-col justify-between group" style="animation-delay:180ms" onmousemove="tiltCard(event, this)" onmouseleave="resetTilt(this)">
+        <article class="product-card tab-animate-item rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 flex flex-col justify-between group" style="animation-delay:180ms" onmouseleave="resetTilt(this)">
           <div>
             <div class="relative aspect-[4/3] rounded-xl sm:rounded-2xl overflow-hidden surface-soft mb-2.5 sm:mb-3.5 cursor-pointer" onclick="openProductModal('asus-rog-g16')">
-              <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/ROG_Strix_G16_2026-08-08_ASUS_01.jpg/960px-ROG_Strix_G16_2026-08-08_ASUS_01.jpg" alt="ASUS ROG Strix G16 Gaming RTX 4070" loading="lazy" decoding="async" onerror="this.src='data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'600'%20height%3D'450'%20viewBox%3D'0%200%20600%20450'%3E%0A%20%20%20%20%20%20%20%20%3Crect%20width%3D'600'%20height%3D'450'%20fill%3D'%23f1f5f9'%2F%3E%0A%20%20%20%20%20%20%20%20%3Ctext%20x%3D'50%25'%20y%3D'50%25'%20fill%3D'%23d70018'%20font-family%3D'sans-serif'%20font-weight%3D'bold'%20font-size%3D'26'%20text-anchor%3D'middle'%20dominant-baseline%3D'middle'%3EGR1%20TECH%202027%3C%2Ftext%3E%0A%20%20%20%20%20%20%3C%2Fsvg%3E'" class="product-card-img w-full h-full object-cover">
+              <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/ROG_Strix_G16_2026-08-08_ASUS_01.jpg/960px-ROG_Strix_G16_2026-08-08_ASUS_01.jpg" alt="ASUS ROG Strix G16 Gaming RTX 4070" loading="lazy" decoding="async" onerror="this.src='data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27600%27%20height%3D%27450%27%20viewBox%3D%270%200%20600%20450%27%3E%0A%20%20%20%20%20%20%20%20%3Crect%20width%3D%27600%27%20height%3D%27450%27%20fill%3D%27%23f1f5f9%27%2F%3E%0A%20%20%20%20%20%20%20%20%3Ctext%20x%3D%2750%25%27%20y%3D%2750%25%27%20fill%3D%27%23d70018%27%20font-family%3D%27sans-serif%27%20font-weight%3D%27bold%27%20font-size%3D%2726%27%20text-anchor%3D%27middle%27%20dominant-baseline%3D%27middle%27%3EGR1%20TECH%202027%3C%2Ftext%3E%0A%20%20%20%20%20%20%3C%2Fsvg%3E'" class="product-card-img w-full h-full object-cover">
               <div class="absolute top-1.5 sm:top-2.5 left-1.5 sm:left-2.5 flex flex-wrap gap-1">
                 <span class="px-1.5 sm:px-2 py-0.5 rounded-full bg-[#d70018] text-white text-[10px] sm:text-[11px] font-extrabold shadow">-13%</span>
                 <span class="hidden sm:inline-block px-2 py-0.5 rounded-full bg-white/90 text-slate-900 text-[10px] font-extrabold shadow">Trả góp 0%</span>
@@ -1820,10 +1904,10 @@
           </div>
         </article>
       
-        <article class="product-card tab-animate-item rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 flex flex-col justify-between group" style="animation-delay:225ms" onmousemove="tiltCard(event, this)" onmouseleave="resetTilt(this)">
+        <article class="product-card tab-animate-item rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 flex flex-col justify-between group" style="animation-delay:225ms" onmouseleave="resetTilt(this)">
           <div>
             <div class="relative aspect-[4/3] rounded-xl sm:rounded-2xl overflow-hidden surface-soft mb-2.5 sm:mb-3.5 cursor-pointer" onclick="openProductModal('dell-xps-14')">
-              <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Dell_XPS_13_%282017%29.png/960px-Dell_XPS_13_%282017%29.png" alt="Dell XPS 14 OLED Core Ultra 7" loading="lazy" decoding="async" onerror="this.src='data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'600'%20height%3D'450'%20viewBox%3D'0%200%20600%20450'%3E%0A%20%20%20%20%20%20%20%20%3Crect%20width%3D'600'%20height%3D'450'%20fill%3D'%23f1f5f9'%2F%3E%0A%20%20%20%20%20%20%20%20%3Ctext%20x%3D'50%25'%20y%3D'50%25'%20fill%3D'%23d70018'%20font-family%3D'sans-serif'%20font-weight%3D'bold'%20font-size%3D'26'%20text-anchor%3D'middle'%20dominant-baseline%3D'middle'%3EGR1%20TECH%202027%3C%2Ftext%3E%0A%20%20%20%20%20%20%3C%2Fsvg%3E'" class="product-card-img w-full h-full object-cover">
+              <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Dell_XPS_13_%282017%29.png/960px-Dell_XPS_13_%282017%29.png" alt="Dell XPS 14 OLED Core Ultra 7" loading="lazy" decoding="async" onerror="this.src='data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27600%27%20height%3D%27450%27%20viewBox%3D%270%200%20600%20450%27%3E%0A%20%20%20%20%20%20%20%20%3Crect%20width%3D%27600%27%20height%3D%27450%27%20fill%3D%27%23f1f5f9%27%2F%3E%0A%20%20%20%20%20%20%20%20%3Ctext%20x%3D%2750%25%27%20y%3D%2750%25%27%20fill%3D%27%23d70018%27%20font-family%3D%27sans-serif%27%20font-weight%3D%27bold%27%20font-size%3D%2726%27%20text-anchor%3D%27middle%27%20dominant-baseline%3D%27middle%27%3EGR1%20TECH%202027%3C%2Ftext%3E%0A%20%20%20%20%20%20%3C%2Fsvg%3E'" class="product-card-img w-full h-full object-cover">
               <div class="absolute top-1.5 sm:top-2.5 left-1.5 sm:left-2.5 flex flex-wrap gap-1">
                 <span class="px-1.5 sm:px-2 py-0.5 rounded-full bg-[#d70018] text-white text-[10px] sm:text-[11px] font-extrabold shadow">-13%</span>
                 <span class="hidden sm:inline-block px-2 py-0.5 rounded-full bg-white/90 text-slate-900 text-[10px] font-extrabold shadow">Trả góp 0%</span>
@@ -1899,10 +1983,10 @@
           </div>
         </article>
       
-        <article class="product-card tab-animate-item rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 flex flex-col justify-between group" style="animation-delay:270ms" onmousemove="tiltCard(event, this)" onmouseleave="resetTilt(this)">
+        <article class="product-card tab-animate-item rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 flex flex-col justify-between group" style="animation-delay:270ms" onmouseleave="resetTilt(this)">
           <div>
             <div class="relative aspect-[4/3] rounded-xl sm:rounded-2xl overflow-hidden surface-soft mb-2.5 sm:mb-3.5 cursor-pointer" onclick="openProductModal('thinkpad-x1-carbon-g12')">
-              <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Lenovo_ThinkPad_X1_Carbon_Ultrabook.jpg/1280px-Lenovo_ThinkPad_X1_Carbon_Ultrabook.jpg" alt="Lenovo ThinkPad X1 Carbon Gen 12" loading="lazy" decoding="async" onerror="this.src='data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'600'%20height%3D'450'%20viewBox%3D'0%200%20600%20450'%3E%0A%20%20%20%20%20%20%20%20%3Crect%20width%3D'600'%20height%3D'450'%20fill%3D'%23f1f5f9'%2F%3E%0A%20%20%20%20%20%20%20%20%3Ctext%20x%3D'50%25'%20y%3D'50%25'%20fill%3D'%23d70018'%20font-family%3D'sans-serif'%20font-weight%3D'bold'%20font-size%3D'26'%20text-anchor%3D'middle'%20dominant-baseline%3D'middle'%3EGR1%20TECH%202027%3C%2Ftext%3E%0A%20%20%20%20%20%20%3C%2Fsvg%3E'" class="product-card-img w-full h-full object-cover">
+              <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Lenovo_ThinkPad_X1_Carbon_Ultrabook.jpg/1280px-Lenovo_ThinkPad_X1_Carbon_Ultrabook.jpg" alt="Lenovo ThinkPad X1 Carbon Gen 12" loading="lazy" decoding="async" onerror="this.src='data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27600%27%20height%3D%27450%27%20viewBox%3D%270%200%20600%20450%27%3E%0A%20%20%20%20%20%20%20%20%3Crect%20width%3D%27600%27%20height%3D%27450%27%20fill%3D%27%23f1f5f9%27%2F%3E%0A%20%20%20%20%20%20%20%20%3Ctext%20x%3D%2750%25%27%20y%3D%2750%25%27%20fill%3D%27%23d70018%27%20font-family%3D%27sans-serif%27%20font-weight%3D%27bold%27%20font-size%3D%2726%27%20text-anchor%3D%27middle%27%20dominant-baseline%3D%27middle%27%3EGR1%20TECH%202027%3C%2Ftext%3E%0A%20%20%20%20%20%20%3C%2Fsvg%3E'" class="product-card-img w-full h-full object-cover">
               <div class="absolute top-1.5 sm:top-2.5 left-1.5 sm:left-2.5 flex flex-wrap gap-1">
                 <span class="px-1.5 sm:px-2 py-0.5 rounded-full bg-[#d70018] text-white text-[10px] sm:text-[11px] font-extrabold shadow">-12%</span>
                 <span class="hidden sm:inline-block px-2 py-0.5 rounded-full bg-white/90 text-slate-900 text-[10px] font-extrabold shadow">Trả góp 0%</span>
@@ -2103,7 +2187,7 @@
               rel="noopener"
               class="hidden absolute inset-0 bg-black group"
             >
-              <img id="featured-yt-thumb" src="" alt="YouTube Video Thumbnail" class="w-full h-full object-cover opacity-80 group-hover:scale-105 transition duration-500" />
+              <img decoding="async" id="featured-yt-thumb" src="" alt="YouTube Video Thumbnail" class="w-full h-full object-cover opacity-80 group-hover:scale-105 transition duration-500" />
               <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/40 flex flex-col items-center justify-center p-4 text-center">
                 <div class="w-16 h-16 rounded-full bg-[#d70018] group-hover:scale-110 transition flex items-center justify-center shadow-2xl mb-3">
                   <span class="text-white text-2xl ml-1">▶</span>
@@ -2343,6 +2427,24 @@
     </section>
   </main>
 
+  <!-- SẢN PHẨM ĐÃ XEM -->
+  <section id="da-xem" class="extra-box" hidden>
+    <h3>👀 Sản phẩm bạn vừa xem</h3>
+    <div id="viewed-list"></div>
+  </section>
+
+  <!-- TRA CỨU ĐƠN HÀNG -->
+  <section id="tra-cuu" class="extra-box">
+    <h3>📦 Tra cứu đơn hàng</h3>
+    <p>Nhập mã đơn (ví dụ GR1-123456) hoặc số điện thoại đã đặt hàng.</p>
+    <div class="lookup-row">
+      <input id="lookup-input" type="text" placeholder="Mã đơn hoặc số điện thoại" autocomplete="off">
+      <button type="button" id="lookup-btn">Tra cứu</button>
+    </div>
+    <div id="lookup-result" aria-live="polite"></div>
+    <small>Bản demo: chỉ tìm được đơn đặt trên chính trình duyệt này.</small>
+  </section>
+
   <!-- =========================================================================
        FOOTER CHUYÊN NGHIỆP (BỒNG SƠN, GIA LAI • HOTLINE 19009999 • KHÔNG CÓ FB)
   ========================================================================= -->
@@ -2391,6 +2493,28 @@
           </a>
         </div>
       </div>
+    </div>
+    <!-- =================================================================
+         ĐỘI NGŨ THIẾT KẾ - HƯỚNG DẪN CHỈNH TÊN
+         Mỗi người là MỘT dòng:  <li>Họ và tên</li>
+         • Thêm người: chép một dòng <li>...</li>, dán xuống dưới rồi đổi tên.
+         • Xóa người : xóa cả dòng của người đó.
+         • Đổi người : chỉ sửa tên nằm giữa <li> và </li>.
+         Ví dụ thay "Triệu Thành Danh" bằng người khác:
+           trước:  <li>Triệu Thành Danh</li>
+           sau  :  <li>Trần Văn A</li>
+         Sửa xong thì lưu file và tải lên GitHub lại.
+         ================================================================= -->
+    <div class="team-box">
+      <div class="team-label">DESIGN TEAM</div>
+      <h4>Đội ngũ thiết kế website</h4>
+      <ul>
+        <li>Huỳnh Mỹ Tấn</li>
+        <li>Nguyễn Thị Kiều Mỹ</li>
+        <li>Nguyễn Quốc Duy</li>
+        <li>Nguyễn Thành Đạt</li>
+        <li>Triệu Thành Danh</li>
+      </ul>
     </div>
     <div class="border-t border-slate-200/20 pt-4 pb-20 sm:pb-4 text-center text-xs text-mute">
       © 2026 - 2027 <span id="footer-copy-name" class="font-bold">GR1 TECH</span> • Showroom: Bồng Sơn, Gia Lai • Happy New Year 2027!
@@ -2587,7 +2711,7 @@
 
           <div id="modal-image-wrap" class="space-y-3">
             <div class="aspect-[4/3] rounded-2xl overflow-hidden surface-soft flex items-center justify-center">
-              <img id="modal-main-img" src="" alt="" class="w-full h-full object-cover" />
+              <img decoding="async" id="modal-main-img" src="" alt="" class="w-full h-full object-cover" />
             </div>
             <div id="modal-thumbs" class="flex gap-2.5 overflow-x-auto pb-1"></div>
           </div>
@@ -2606,7 +2730,7 @@
                 allowfullscreen
               ></iframe>
               <a id="modal-yt-card" href="#" target="_blank" rel="noopener" class="hidden absolute inset-0 bg-black group">
-                <img id="modal-yt-thumb" src="" alt="YouTube Thumbnail" class="w-full h-full object-cover opacity-80 group-hover:scale-105 transition duration-500" />
+                <img decoding="async" id="modal-yt-thumb" src="" alt="YouTube Thumbnail" class="w-full h-full object-cover opacity-80 group-hover:scale-105 transition duration-500" />
                 <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/40 flex flex-col items-center justify-center p-4 text-center">
                   <div class="w-14 h-14 rounded-full bg-[#d70018] flex items-center justify-center shadow-xl mb-2">
                     <span class="text-white text-xl ml-0.5">▶</span>
@@ -2673,23 +2797,19 @@
               <div id="modal-storages" class="flex flex-wrap gap-2"></div>
             </div>
 
-            <!-- Tính năng học từ CellphoneS: Ước tính Thu Cũ Đổi Mới -->
-            <div class="surface-soft rounded-2xl p-3.5 space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-extrabold text-main">🔄 Thu cũ đổi mới (Trợ giá đến 3.000.000₫)</span>
-                <button type="button" onclick="toggleTradeIn()" class="text-xs font-bold text-[#d70018] hover:underline">Ước tính ngay</button>
+            <div class="contact-box">
+              <div class="contact-title">💳 Tính trả góp 0%</div>
+              <div class="inst-months" id="inst-months">
+                <button type="button" data-m="3">3 tháng</button><button type="button" data-m="6" class="on">6 tháng</button><button type="button" data-m="9">9 tháng</button><button type="button" data-m="12">12 tháng</button>
               </div>
-              <div id="tradein-box" class="hidden space-y-2 pt-1">
-                <select id="tradein-device" onchange="calcTradeIn()" class="input-field w-full rounded-xl px-3 py-2 text-xs font-semibold">
-                  <option value="0">-- Chọn máy cũ của bạn --</option>
-                  <option value="12500000">iPhone 14 Pro Max (Thu ~12.5tr + trợ giá 2tr)</option>
-                  <option value="9500000">iPhone 13 Pro (Thu ~9.5tr + trợ giá 2tr)</option>
-                  <option value="10500000">Samsung Galaxy S23 Ultra (Thu ~10.5tr + trợ giá 2tr)</option>
-                  <option value="11000000">MacBook Air M1 / M2 (Thu ~11tr + trợ giá 2tr)</option>
-                  <option value="6500000">Laptop / Điện thoại cũ khác (Thu ~6.5tr + trợ giá 1.5tr)</option>
-                </select>
-                <div id="tradein-result" class="text-xs font-bold text-emerald-600"></div>
-              </div>
+              <p id="inst-result"></p>
+            </div>
+
+            <!-- Liên hệ admin để trao đổi / giao dịch. Link Zalo lấy từ SHOP_CONFIG.zaloUrl -->
+            <div class="contact-box">
+              <div class="contact-title">🔄 Bạn muốn thu cũ đổi mới?</div>
+              <p>Hãy liên hệ admin qua Zalo hoặc đến trực tiếp cửa hàng GR1 tại Bồng Sơn, Gia Lai để được kiểm tra máy, báo giá và giao dịch.</p>
+              <a id="modal-zalo-link" href="https://zalo.me/19009999" target="_blank" rel="noopener">💬 Liên hệ admin qua Zalo</a>
             </div>
           </div>
 
@@ -2900,7 +3020,7 @@
               <span class="text-[11px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded" id="qr-bank-badge">MB Bank</span>
             </div>
             <div class="flex justify-center">
-              <img id="vietqr-img" src="" alt="Mã VietQR Thanh Toán" class="w-48 h-48 object-contain rounded-xl border border-slate-200 bg-white" />
+              <img decoding="async" id="vietqr-img" src="" alt="Mã VietQR Thanh Toán" class="w-48 h-48 object-contain rounded-xl border border-slate-200 bg-white" />
             </div>
             <div class="text-xs space-y-1.5 bg-slate-100 rounded-xl p-3">
               <div class="flex justify-between">
@@ -3834,7 +3954,7 @@
         <rect width='600' height='450' fill='#f1f5f9'/>
         <text x='50%' y='50%' fill='#d70018' font-family='sans-serif' font-weight='bold' font-size='26' text-anchor='middle' dominant-baseline='middle'>GR1 TECH 2027</text>
       </svg>`
-    );
+    ).replace(/'/g, "%27");
 
     const formatVND = (num) => Number(num).toLocaleString("vi-VN") + "₫";
     const calcDiscountPercent = (price, oldPrice) => (!oldPrice || oldPrice <= price ? 0 : Math.round(((oldPrice - price) / oldPrice) * 100));
@@ -4065,7 +4185,7 @@
       wishBox.innerHTML = wishes.length
         ? wishes.map((p) => `
             <div class="surface-soft rounded-xl p-2.5 flex items-center gap-2.5">
-              <img src="${p.images[0]}" class="w-12 h-12 rounded-lg object-cover shrink-0" />
+              <img decoding="async" src="${p.images[0]}" class="w-12 h-12 rounded-lg object-cover shrink-0" />
               <div class="min-w-0 flex-1">
                 <div class="text-xs font-bold text-main truncate">${p.name}</div>
                 <div class="text-xs font-extrabold text-[#d70018]">${formatVND(p.price)}</div>
@@ -4165,8 +4285,8 @@
 
     function initScrollReveal() {
       const observer = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => { if (entry.isIntersecting) entry.target.classList.add("visible"); });
-      }, { threshold: 0.06 });
+        entries.forEach((entry) => { if (entry.isIntersecting) { entry.target.classList.add("visible"); observer.unobserve(entry.target); } });
+      }, { threshold: 0, rootMargin: "0px 0px 120px 0px" });
       document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
     }
 
@@ -4195,7 +4315,7 @@
 
       const bursts = [];
       function spawnFirework() {
-        if (!isHeroVisible) return;
+        if (!isHeroVisible || document.documentElement.classList.contains("modal-lock")) return;
         const cx = Math.random() * w * 0.8 + w * 0.1;
         const cy = Math.random() * h * 0.45 + h * 0.1;
         const colors = ["#fde047", "#ffffff", "#fbbf24", "#fda4af"];
@@ -4206,11 +4326,13 @@
           bursts.push({ x: cx, y: cy, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life: 1, color });
         }
       }
-      setInterval(spawnFirework, 2400);
+      setInterval(() => { if (!document.hidden) spawnFirework(); }, 2400);
       spawnFirework();
 
       function animate() {
         if (!isHeroVisible) { rafId = null; return; }
+        if (document.documentElement.classList.contains("is-scrolling")) { rafId = requestAnimationFrame(animate); return; }
+        if (document.documentElement.classList.contains("modal-lock")) { rafId = requestAnimationFrame(animate); return; }
         ctx.clearRect(0, 0, w, h);
         petals.forEach((p) => {
           p.y += p.vy;
@@ -4395,7 +4517,7 @@
       const delay = Math.min(idx * 45, 270);
 
       return `
-        <article class="product-card tab-animate-item rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 flex flex-col justify-between group" style="animation-delay:${delay}ms" onmousemove="tiltCard(event, this)" onmouseleave="resetTilt(this)">
+        <article class="product-card tab-animate-item rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 flex flex-col justify-between group" style="animation-delay:${delay}ms" onmouseleave="resetTilt(this)">
           <div>
             <div class="relative aspect-[4/3] rounded-xl sm:rounded-2xl overflow-hidden surface-soft mb-2.5 sm:mb-3.5 cursor-pointer" onclick="openProductModal('${p.id}')">
               <img
@@ -4616,28 +4738,62 @@
        SCROLLSPY CHÍNH XÁC CHO TỪNG KHU VỰC (FLASH SALE -> ĐIỆN THOẠI -> LAPTOP -> VOUCHER -> VIDEO)
        + THANH GẠCH CHÂN TRƯỢT MƯỢT (#nav-indicator)
     ========================================================================= */
-    let spyLockUntil = 0;
+
+    const SPY_IDS = ["flash-sale-section", "phones-section", "laptops-section", "vouchers", "video-reviews", "tra-cuu"];
+    let stopsCache = null, scrollTimer = 0, activeKey = "", barPos = 0, barTarget = 0, barRaf = 0;
+
+    // Vị trí (theo cuộn) mà mỗi mục bắt đầu; ép tăng dần để mục cuối trang vẫn tới được
+    function spyStops() {
+      if (stopsCache) return stopsCache;
+      const offset = document.querySelector("header").offsetHeight + 12;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const stops = SPY_IDS.map((id) => document.getElementById(id).getBoundingClientRect().top + window.scrollY - offset);
+      let limit = max;
+      for (let i = stops.length - 1; i >= 0; i--) { stops[i] = Math.min(stops[i], limit); limit = stops[i] - 120; }
+      return (stopsCache = stops);
+    }
+
+    function drawBar() {
+      const nav = document.getElementById("main-nav");
+      const bar = document.getElementById("nav-indicator");
+      if (nav.offsetParent === null) return;
+      const links = nav.querySelectorAll(".nav-link");
+      const i = Math.floor(barPos), t = barPos - i;
+      const a = links[i], b = links[Math.min(i + 1, links.length - 1)];
+      bar.style.width = `${a.offsetWidth + (b.offsetWidth - a.offsetWidth) * t}px`;
+      bar.style.transform = `translate3d(${a.offsetLeft + (b.offsetLeft - a.offsetLeft) * t}px,0,0)`;
+    }
+
+    function animateBar() {
+      const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      barPos += (barTarget - barPos) * (still ? 1 : 0.22);
+      if (Math.abs(barTarget - barPos) < 0.002) barPos = barTarget;
+      drawBar();
+      barRaf = barPos === barTarget ? 0 : requestAnimationFrame(animateBar);
+    }
 
     function updateNavIndicator() {
-      const nav = document.getElementById("main-nav");
-      const indicator = document.getElementById("nav-indicator");
-      if (!nav || !indicator) return;
-      const activeLink = nav.querySelector(".nav-link.nav-active");
-      if (!activeLink || nav.offsetParent === null) {
-        indicator.style.opacity = "0";
-        return;
+      if (document.documentElement.classList.contains("modal-lock")) return;
+      const stops = spyStops(), y = window.scrollY + 4;
+      let i = 0;
+      while (i < stops.length - 1 && y >= stops[i + 1]) i++;
+      let t = 0;
+      if (i < stops.length - 1) {
+        const span = Math.min(260, stops[i + 1] - stops[i]);
+        t = Math.max(0, (y - (stops[i + 1] - span)) / span);
       }
-      indicator.style.opacity = "1";
-      indicator.style.width = `${activeLink.offsetWidth}px`;
-      indicator.style.transform = `translateX(${activeLink.offsetLeft}px)`;
+      barTarget = i + t;
+      setActiveNav(SPY_IDS[Math.round(barTarget)]);
+      if (!barRaf) barRaf = requestAnimationFrame(animateBar);
     }
 
     function setActiveNav(navKey) {
+      if (navKey === activeKey) return;
+      activeKey = navKey;
       document.querySelectorAll(".nav-link").forEach((el) => {
         const isMatch = el.dataset.nav === navKey;
         el.classList.toggle("nav-active", isMatch);
       });
-      updateNavIndicator();
 
       // Tự cuộn thanh menu mobile để mục đang active luôn nằm trong tầm nhìn
       const mobileNav = document.getElementById("mobile-nav");
@@ -4655,59 +4811,28 @@
       const offset = (header ? header.offsetHeight : 80) + 12;
       const top = target.getBoundingClientRect().top + window.scrollY - offset;
 
-      spyLockUntil = Date.now() + 750;
-      setActiveNav(navKey || sectionId);
       window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
     }
 
     function initScrollSpy() {
-      const sectionIds = ["flash-sale-section", "phones-section", "laptops-section", "vouchers", "video-reviews"];
-
-      function createObserver() {
-        const header = document.querySelector("header");
-        const headerH = header ? header.offsetHeight : 88;
-        // Trừ đúng chiều cao Header cố định ở cạnh trên để khi section đi vào vùng đọc là sáng đỏ ngay
-        const topMargin = -(headerH + 24);
-        const bottomMargin = -Math.round(window.innerHeight * 0.52);
-
-        if (window._gr1SpyObserver) window._gr1SpyObserver.disconnect();
-        window._gr1SpyObserver = new IntersectionObserver((entries) => {
-          if (Date.now() < spyLockUntil) return;
-          const visible = entries.filter((e) => e.isIntersecting);
-          if (visible.length > 0) {
-            visible.sort((a, b) => Math.abs(a.boundingClientRect.top - headerH) - Math.abs(b.boundingClientRect.top - headerH));
-            setActiveNav(visible[0].target.id);
-          }
-        }, { rootMargin: `${topMargin}px 0px ${bottomMargin}px 0px`, threshold: 0 });
-
-        sectionIds.forEach((id) => {
-          const el = document.getElementById(id);
-          if (el) window._gr1SpyObserver.observe(el);
-        });
-      }
-
-      // Đồng bộ thêm khi cuộn tới đỉnh hoặc cuối trang
-      let scrollTicking = false;
+      let ticking = false;
+      const request = () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => { ticking = false; updateNavIndicator(); });
+      };
       window.addEventListener("scroll", () => {
-        if (Date.now() < spyLockUntil || scrollTicking) return;
-        scrollTicking = true;
-        requestAnimationFrame(() => {
-          if (window.scrollY < 180) {
-            setActiveNav("flash-sale-section");
-          } else if ((window.innerHeight + window.scrollY) >= document.documentElement.scrollHeight - 40) {
-            setActiveNav("video-reviews");
-          }
-          scrollTicking = false;
-        });
+        document.documentElement.classList.add("is-scrolling");
+        clearTimeout(scrollTimer);
+        scrollTimer = setTimeout(() => document.documentElement.classList.remove("is-scrolling"), 150);
+        request();
       }, { passive: true });
-
-      window.addEventListener("resize", () => {
-        createObserver();
-        updateNavIndicator();
-      }, { passive: true });
-
-      createObserver();
-      updateNavIndicator();
+      const remeasure = () => { stopsCache = null; request(); };
+      window.addEventListener("resize", remeasure, { passive: true });
+      // Lọc sản phẩm, tải ảnh... làm trang đổi chiều cao thì tính lại
+      if ("ResizeObserver" in window) new ResizeObserver(remeasure).observe(document.body);
+      if (document.fonts) document.fonts.ready.then(remeasure);
+      request();
     }
 
     /* =========================================================================
@@ -4756,12 +4881,12 @@
             <tr class="border-b border-slate-300/40">
               <th class="p-3 text-mute w-1/5">Tiêu chí</th>
               <th class="p-3 text-main w-2/5">
-                <img src="${p1.images[0]}" class="w-24 h-16 object-cover rounded-xl mb-2" />
+                <img decoding="async" src="${p1.images[0]}" class="w-24 h-16 object-cover rounded-xl mb-2" />
                 <div class="font-black">${p1.name}</div>
                 <div class="text-[#d70018] font-black">${formatVND(p1.price)}</div>
               </th>
               <th class="p-3 text-main w-2/5">
-                <img src="${p2.images[0]}" class="w-24 h-16 object-cover rounded-xl mb-2" />
+                <img decoding="async" src="${p2.images[0]}" class="w-24 h-16 object-cover rounded-xl mb-2" />
                 <div class="font-black">${p2.name}</div>
                 <div class="text-[#d70018] font-black">${formatVND(p2.price)}</div>
               </th>
@@ -4915,6 +5040,7 @@
       if (!p) return;
 
       state.modalProductId = productId;
+      if (window.rememberViewed) window.rememberViewed(productId);
       state.selectedColorIndex = 0;
       state.selectedStorageIndex = 0;
 
@@ -4924,11 +5050,6 @@
       document.getElementById("modal-suitable-tags").innerHTML = p.suitableFor.tags.map((t) => `
         <span class="px-2.5 py-1 rounded-full bg-amber-400/20 border border-amber-500/40 text-[11px] font-bold text-main">✓ ${t}</span>
       `).join("");
-
-      // Reset Thu cũ đổi mới
-      document.getElementById("tradein-box").classList.add("hidden");
-      document.getElementById("tradein-device").value = "0";
-      document.getElementById("tradein-result").textContent = "";
 
       const defaultColorImg = p.variants.colors[0]?.image || p.images[0];
       const mainImg = document.getElementById("modal-main-img");
@@ -4943,7 +5064,7 @@
 
       document.getElementById("modal-thumbs").innerHTML = allThumbs.map((img) => `
         <button onclick="changeModalImage('${img}', this)" data-img="${img}" class="modal-thumb w-16 h-14 rounded-xl overflow-hidden border-2 ${img === defaultColorImg ? "border-[#d70018]" : "border-slate-300/40"} shrink-0 bg-black">
-          <img src="${img}" alt="" onerror="this.src='${FALLBACK_IMG}'" class="w-full h-full object-cover" />
+          <img decoding="async" src="${img}" alt="" onerror="this.src='${FALLBACK_IMG}'" class="w-full h-full object-cover" />
         </button>
       `).join("");
 
@@ -5086,7 +5207,7 @@
     function selectStorage(idx) {
       state.selectedStorageIndex = idx;
       const p = PRODUCTS.find((x) => x.id === state.modalProductId);
-      if (p) { renderModalVariants(p); updateModalPriceAndLabels(p); calcTradeIn(); }
+      if (p) { renderModalVariants(p); updateModalPriceAndLabels(p); }
     }
 
     function updateModalPriceAndLabels(p) {
@@ -5106,22 +5227,7 @@
         `👑 Giá thành viên GR1 Smember chỉ còn ${formatVND(currentPrice - smemberSave)} (Giảm thêm ${formatVND(smemberSave)})`;
     }
 
-    function toggleTradeIn() {
-      document.getElementById("tradein-box").classList.toggle("hidden");
-    }
 
-    function calcTradeIn() {
-      const tradeVal = Number(document.getElementById("tradein-device").value || 0);
-      const resEl = document.getElementById("tradein-result");
-      if (!tradeVal) { resEl.textContent = ""; return; }
-      const p = PRODUCTS.find((x) => x.id === state.modalProductId);
-      if (!p) return;
-      const storage = p.variants.storages[state.selectedStorageIndex];
-      const currentPrice = p.price + storage.priceDelta;
-      const bonus = tradeVal >= 9000000 ? 2000000 : 1500000;
-      const payMore = Math.max(0, currentPrice - tradeVal - bonus);
-      resEl.textContent = `👉 Thu máy ${formatVND(tradeVal)} + Trợ giá GR1 ${formatVND(bonus)} => Chỉ cần bù ${formatVND(payMore)}!`;
-    }
 
     /* =========================================================================
        [14] ĐÁNH GIÁ & BÌNH LUẬN KHÁCH HÀNG
@@ -5296,7 +5402,7 @@
       } else {
         itemsBox.innerHTML = state.cart.map((item) => `
           <div class="surface-soft rounded-2xl p-3 flex gap-3 items-center">
-            <img src="${item.image}" alt="${item.name}" onerror="this.src='${FALLBACK_IMG}'" class="w-16 h-16 rounded-xl object-cover bg-white shrink-0" />
+            <img decoding="async" src="${item.image}" alt="${item.name}" onerror="this.src='${FALLBACK_IMG}'" class="w-16 h-16 rounded-xl object-cover bg-white shrink-0" />
             <div class="flex-1 min-w-0">
               <h4 class="text-xs sm:text-sm font-bold text-main truncate">${item.name}</h4>
               <p class="text-[11px] text-amber-600 font-semibold">${item.color} • ${item.storage}</p>
@@ -5426,6 +5532,15 @@
       const payMethod = document.querySelector('input[name="payMethod"]:checked').value;
       const orderCode = "GR1-" + Math.floor(100000 + Math.random() * 900000);
 
+      // Lưu đơn để mục "Tra cứu đơn hàng" tìm được (kể cả khi chưa đăng nhập)
+      try {
+        const all = JSON.parse(localStorage.getItem("gr1_orders_2027") || "[]");
+        all.unshift({ code: orderCode, phone: phone, date: new Date().toLocaleDateString("vi-VN"),
+          summary: state.cart.map((i) => `${i.qty}x ${i.name}`).join(", "), total: finalTotal,
+          status: payMethod === "vietqr" ? "Chờ xác nhận CK" : "Đang chuẩn bị giao" });
+        localStorage.setItem("gr1_orders_2027", JSON.stringify(all.slice(0, 50)));
+      } catch (err) {}
+
       // Lưu đơn hàng vào lịch sử của tài khoản đang đăng nhập
       if (state.currentUser) {
         if (!state.currentUser.orders) state.currentUser.orders = [];
@@ -5459,6 +5574,8 @@
        [16] KHỞI TẠO TOÀN BỘ TRANG
     ========================================================================= */
     function applyShopConfig() {
+      const modalZalo = document.getElementById("modal-zalo-link");
+      if (modalZalo) modalZalo.href = SHOP_CONFIG.zaloUrl;
       document.getElementById("header-shop-name").textContent = SHOP_CONFIG.name;
       document.getElementById("footer-shop-name").textContent = `${SHOP_CONFIG.name} 2027`;
       document.getElementById("footer-copy-name").textContent = SHOP_CONFIG.name;
@@ -5569,31 +5686,88 @@
   </script>
 
   <script>
-    // SỬA LỖI: lướt trong cửa sổ chi tiết thì web phía sau không chạy theo
+    // Khóa trang phía sau khi mở cửa sổ. Không chặn thao tác vuốt / lăn chuột nên lướt mượt ở mọi vị trí.
     (function () {
+      const root = document.documentElement;
       const modals = document.querySelectorAll(".modal-backdrop");
-      const sync = () => document.documentElement.classList.toggle("modal-lock", !!document.querySelector(".modal-backdrop.open"));
-      modals.forEach((m) => new MutationObserver(sync).observe(m, { attributes: true, attributeFilter: ["class"] }));
-
-      let x = 0, y = 0;
-      document.addEventListener("touchstart", (e) => { x = e.touches[0].clientX; y = e.touches[0].clientY; }, { passive: true });
-      document.addEventListener("touchmove", (e) => {
-        const modal = document.querySelector(".modal-backdrop.open");
-        if (!modal || e.touches.length > 1 || e.target.closest('input[type="range"]')) return;
-        const dx = e.touches[0].clientX - x, dy = e.touches[0].clientY - y;
-        x = e.touches[0].clientX; y = e.touches[0].clientY;
-        const horizontal = Math.abs(dx) > Math.abs(dy);
-        // Tìm vùng còn cuộn được theo hướng ngón tay; không có thì chặn
-        for (let el = e.target; el && modal.contains(el); el = el.parentElement) {
-          const st = getComputedStyle(el);
-          if (!/auto|scroll/.test(horizontal ? st.overflowX : st.overflowY)) continue;
-          const pos = horizontal ? el.scrollLeft : el.scrollTop;
-          const max = horizontal ? el.scrollWidth - el.clientWidth : el.scrollHeight - el.clientHeight;
-          const d = horizontal ? dx : dy;
-          if ((d > 0 && pos > 0) || (d < 0 && pos < max - 1)) return;
+      let savedY = 0;
+      function sync() {
+        const open = !!document.querySelector(".modal-backdrop.open");
+        if (open === root.classList.contains("modal-lock")) return;
+        if (open) {
+          savedY = window.scrollY;
+          document.body.style.top = -savedY + "px";
+          root.classList.add("modal-lock");
+        } else {
+          root.classList.remove("modal-lock");
+          document.body.style.top = "";
+          window.scrollTo({ top: savedY, behavior: "instant" });
         }
-        if (e.cancelable) e.preventDefault();
-      }, { passive: false });
+      }
+      modals.forEach((m) => {
+        new MutationObserver(sync).observe(m, { attributes: true, attributeFilter: ["class"] });
+        // Lăn chuột ở vùng tối bên ngoài vẫn cuộn nội dung cửa sổ
+        m.addEventListener("wheel", (e) => {
+          const panel = m.querySelector(".modal-panel, .drawer-panel");
+          if (e.target === m && panel) panel.scrollBy(0, e.deltaY);
+        }, { passive: true });
+      });
+    })();
+  </script>
+
+  <script>
+    // === Tra cứu đơn hàng, sản phẩm đã xem, tính trả góp ===
+    (function () {
+      const $ = (id) => document.getElementById(id);
+      const read = (k) => { try { return JSON.parse(localStorage.getItem(k) || "[]"); } catch (e) { return []; } };
+      const el = (tag, text, cls) => { const n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n; };
+
+      function lookup() {
+        const q = $("lookup-input").value.trim().toUpperCase().replace(/\s+/g, "");
+        const box = $("lookup-result");
+        box.textContent = "";
+        if (!q) return box.append(el("p", "Bạn chưa nhập mã đơn hoặc số điện thoại."));
+        const found = read("gr1_orders_2027").filter((o) => o.code === q || o.phone.replace(/\s+/g, "") === q);
+        if (!found.length) return box.append(el("p", "Không tìm thấy đơn hàng. Bạn kiểm tra lại hoặc nhắn admin qua Zalo."));
+        found.forEach((o) => {
+          const card = el("div", "", "order-card");
+          card.append(el("strong", o.code + " • " + o.date), el("div", o.summary), el("div", "Tổng: " + formatVND(o.total)), el("span", o.status, "order-status"));
+          box.append(card);
+        });
+      }
+      $("lookup-btn").addEventListener("click", lookup);
+      $("lookup-input").addEventListener("keydown", (e) => { if (e.key === "Enter") lookup(); });
+
+      function renderViewed() {
+        const items = read("gr1_viewed_2027").map((id) => PRODUCTS.find((p) => p.id === id)).filter(Boolean);
+        $("da-xem").hidden = !items.length;
+        $("viewed-list").textContent = "";
+        items.forEach((p) => {
+          const b = el("button", p.name);
+          b.type = "button";
+          b.addEventListener("click", () => openProductModal(p.id));
+          $("viewed-list").append(b);
+        });
+      }
+      window.rememberViewed = (id) => {
+        try { localStorage.setItem("gr1_viewed_2027", JSON.stringify([id, ...read("gr1_viewed_2027").filter((x) => x !== id)].slice(0, 6))); } catch (e) {}
+        renderViewed();
+      };
+      renderViewed();
+
+      let months = 6;
+      function installment() {
+        const price = Number($("modal-price").textContent.replace(/\D/g, ""));
+        $("inst-result").textContent = price ? "Mỗi tháng khoảng " + formatVND(Math.ceil(price / months)) + " (tạm tính, chưa gồm phí nếu có)." : "";
+      }
+      $("inst-months").addEventListener("click", (e) => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        months = Number(b.dataset.m);
+        $("inst-months").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+        installment();
+      });
+      new MutationObserver(installment).observe($("modal-price"), { childList: true, characterData: true, subtree: true });
     })();
   </script>
 </body>
