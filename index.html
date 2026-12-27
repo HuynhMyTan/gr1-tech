@@ -502,6 +502,20 @@
 </style>
 <link rel="preconnect" href="https://i.ytimg.com">
 <noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
+<style>
+  .policy { max-width: 1000px; margin: 40px auto 0; padding: 0 12px; }
+  .policy h2 { font-size: clamp(22px, 4vw, 30px); font-weight: 900; text-align: center; }
+  .policy > p { text-align: center; font-size: 13px; margin: 6px 0 18px; }
+  .policy a { color: var(--accent-red); font-weight: 800; }
+  .policy-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); align-items: start; }
+  .policy-item { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 16px; box-shadow: var(--shadow-card); scroll-margin-top: 170px; }
+  .policy-item[open] { border-color: var(--accent-red); }
+  .policy-item summary { display: flex; align-items: center; gap: 10px; padding: 14px 16px; font-weight: 800; cursor: pointer; list-style: none; }
+  .policy-item summary::-webkit-details-marker { display: none; }
+  .policy-item summary::after { content: "+"; margin-left: auto; font-size: 20px; color: var(--accent-red); }
+  .policy-item[open] summary::after { content: "−"; }
+  .policy-item ul { list-style: disc; padding: 0 18px 16px 36px; font-size: 13px; line-height: 1.7; color: var(--text-secondary); }
+</style>
 </head>
 <body class="antialiased selection:bg-amber-400 selection:text-black">
 <noscript><div style="background:#fef3c7;color:#7c2d12;padding:10px 12px;font-size:13px;font-weight:700;text-align:center">Trình xem này chỉ xem được giao diện. Hãy mở bằng Safari hoặc Chrome (qua link web) để bấm và mua hàng.</div></noscript>
@@ -584,6 +598,7 @@
           Video Review
         </a>
         <a href="#tra-cuu" data-nav="tra-cuu" class="nav-link hover:text-[#d70018]">📦 Tra đơn</a>
+        <a href="#chinh-sach" data-nav="chinh-sach" class="nav-link hover:text-[#d70018]">📋 Chính sách</a>
         <span id="nav-indicator" class="nav-indicator"></span>
       </nav>
 
@@ -631,6 +646,7 @@
       <a href="#vouchers" data-nav="vouchers" class="nav-link shrink-0 px-2.5 py-1 rounded-full surface-soft hover:text-[#d70018]">🎟️ Voucher</a>
       <a href="#video-reviews" data-nav="video-reviews" class="nav-link shrink-0 px-2.5 py-1 rounded-full surface-soft hover:text-[#d70018]">▶️ Video</a>
       <a href="#tra-cuu" data-nav="tra-cuu" class="nav-link shrink-0 px-2.5 py-1 rounded-full surface-soft hover:text-[#d70018]">📦 Tra đơn</a>
+      <a href="#chinh-sach" data-nav="chinh-sach" class="nav-link shrink-0 px-2.5 py-1 rounded-full surface-soft hover:text-[#d70018]">📋 Chính sách</a>
     </div>
   </header>
 
@@ -2449,6 +2465,38 @@
     <small>Bản demo: chỉ tìm được đơn đặt trên chính trình duyệt này.</small>
   </section>
 
+  <!-- CHÍNH SÁCH: sửa chữ trong từng thẻ <li> -->
+  <section id="chinh-sach" class="policy">
+    <h2>📋 Chính sách <span class="text-tet-gradient">mua hàng tại GR1</span></h2>
+    <p class="text-mute">Bấm vào từng mục để xem. Cần hỏi thêm, gọi <a href="tel:19009999">19009999</a>.</p>
+    <div class="policy-grid">
+      <details class="policy-item" id="cs-bao-hanh" name="chinh-sach" open>
+        <summary><span aria-hidden="true">🛡️</span>Bảo hành</summary>
+        <ul><li>Máy chính hãng bảo hành 12 - 24 tháng, tùy sản phẩm.</li><li>Giữ lại mã đơn hoặc số điện thoại đặt hàng khi mang máy đến bảo hành.</li><li>Không bảo hành máy rơi vỡ, vào nước do sử dụng sai hoặc đã bị tự ý tháo sửa.</li><li>Hỗ trợ cài đặt phần mềm trọn đời máy.</li></ul>
+      </details>
+      <details class="policy-item" id="cs-doi-tra" name="chinh-sach">
+        <summary><span aria-hidden="true">🔄</span>Đổi trả</summary>
+        <ul><li>Lỗi phần cứng do nhà sản xuất: <b>1 đổi 1 trong 30 ngày</b>.</li><li>Máy đổi cần còn nguyên tem, đủ hộp và phụ kiện.</li><li>Muốn thu cũ đổi mới (trợ giá đến 3.000.000₫), nhắn Zalo hoặc mang máy đến cửa hàng.</li></ul>
+      </details>
+      <details class="policy-item" id="cs-giao-hang" name="chinh-sach">
+        <summary><span aria-hidden="true">🚚</span>Giao hàng</summary>
+        <ul><li>Giao nhanh 2H tại khu vực Bồng Sơn, Gia Lai.</li><li>Giao COD toàn quốc.</li><li><b>Miễn phí giao</b> cho đơn từ 15.000.000₫. Đơn dưới mức này phí 30.000₫ (hoặc dùng mã FREESHIP).</li><li>Nên kiểm tra ngoại hình và phụ kiện trước khi nhận máy.</li></ul>
+      </details>
+      <details class="policy-item" id="cs-thanh-toan" name="chinh-sach">
+        <summary><span aria-hidden="true">💳</span>Thanh toán & đặt cọc</summary>
+        <ul><li>Chuyển khoản VietQR hoặc trả tiền khi nhận (COD).</li><li>Đơn COD cần <b>đặt cọc 500.000₫</b> (đơn nhỏ hơn thì cọc đúng giá trị đơn).</li><li>Có hỗ trợ trả góp 0%.</li><li>Mỗi số điện thoại có tối đa 2 đơn đang chờ.</li></ul>
+      </details>
+      <details class="policy-item" id="cs-huy-don" name="chinh-sach">
+        <summary><span aria-hidden="true">❌</span>Hủy đơn & hoàn tiền</summary>
+        <ul><li>Tự hủy đơn trong mục <a href="#tra-cuu">Tra đơn</a> khi đơn chưa vận chuyển.</li><li>Đơn đang vận chuyển không hủy được.</li><li>Đã chuyển khoản mà hủy đơn: nhắn Zalo để được hoàn tiền.</li></ul>
+      </details>
+      <details class="policy-item" id="cs-bao-mat" name="chinh-sach">
+        <summary><span aria-hidden="true">🔒</span>Bảo mật thông tin</summary>
+        <ul><li>Họ tên, số điện thoại, địa chỉ chỉ dùng để xử lý và giao đơn hàng.</li><li>GR1 không bán thông tin khách hàng.</li><li>Không chia sẻ mật khẩu hoặc mã OTP cho bất kỳ ai, kể cả người tự xưng là nhân viên.</li><li>Bản demo: đơn hàng được lưu trên trình duyệt bạn đang dùng.</li></ul>
+      </details>
+    </div>
+  </section>
+
   <!-- =========================================================================
        FOOTER CHUYÊN NGHIỆP (BỒNG SƠN, GIA LAI • HOTLINE 19009999 • KHÔNG CÓ FB)
   ========================================================================= -->
@@ -2466,7 +2514,7 @@
       </div>
 
       <div>
-        <h4 class="font-bold text-main mb-3">Chính sách bảo hành</h4>
+        <h4 class="font-bold text-main mb-3"><a href="#cs-bao-hanh" class="hover:underline">Chính sách bảo hành ›</a></h4>
         <ul class="space-y-2 text-sm text-mute">
           <li>• Bảo hành chính hãng 12 - 24 tháng</li>
           <li>• Bao test lỗi phần cứng 1 đổi 1 trong 30 ngày</li>
@@ -2476,7 +2524,7 @@
       </div>
 
       <div>
-        <h4 class="font-bold text-main mb-3">Giao hàng & Thanh toán</h4>
+        <h4 class="font-bold text-main mb-3"><a href="#cs-giao-hang" class="hover:underline">Giao hàng & Thanh toán ›</a></h4>
         <ul class="space-y-2 text-sm text-mute">
           <li>• Giao siêu tốc 2H khu vực Bồng Sơn, Gia Lai</li>
           <li>• Miễn phí vận chuyển toàn quốc (COD)</li>
@@ -4751,7 +4799,7 @@
        + THANH GẠCH CHÂN TRƯỢT MƯỢT (#nav-indicator)
     ========================================================================= */
 
-    const SPY_IDS = ["flash-sale-section", "phones-section", "laptops-section", "vouchers", "video-reviews", "tra-cuu"];
+    const SPY_IDS = ["flash-sale-section", "phones-section", "laptops-section", "vouchers", "video-reviews", "tra-cuu", "chinh-sach"];
     let stopsCache = null, scrollTimer = 0, activeKey = "", barPos = 0, barTarget = 0, barRaf = 0;
 
     // Vị trí (theo cuộn) mà mỗi mục bắt đầu; ép tăng dần để mục cuối trang vẫn tới được
@@ -5995,5 +6043,12 @@
       });
     })();
   </script>
+<script>
+  // Bấm link chính sách ở footer thì mở đúng mục; đóng/mở thì tính lại vị trí menu
+  document.querySelectorAll('a[href^="#cs-"]').forEach((a) => a.addEventListener("click", () => {
+    document.querySelector(a.getAttribute("href")).open = true;
+  }));
+  document.querySelectorAll(".policy-item").forEach((d) => d.addEventListener("toggle", () => window.dispatchEvent(new Event("resize"))));
+</script>
 </body>
 </html>
